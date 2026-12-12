@@ -5,9 +5,9 @@
  */
 export type Group = 'torrent' | 'usenet' | 'indexers' | 'library' | 'media' | 'tools';
 /**
- * up: answering. down: not answering (two failed checks in a row). starting: reserved; v1 does not send it.
+ * up: answering. down: not answering (two failed checks in a row). starting and stopped: reserved; v1 sends neither. stopped will mean the box was asked to stop it.
  */
-export type State = 'up' | 'starting' | 'down';
+export type State = 'up' | 'starting' | 'down' | 'stopped';
 
 export interface BoxApiV1 {
   apps: Apps;
@@ -55,10 +55,14 @@ export interface App {
   version?: string;
 }
 /**
- * GET /api/box/v1/status, Server-Sent Events. First event `snapshot`: every app's status. Then one `change` event (an AppStatus) per transition. A reconnect gets a fresh snapshot.
+ * GET /api/box/v1/status, Server-Sent Events. First event `snapshot`: every app's status. Then one `change` event (an AppStatus) per transition. Then `notices` (an object with the full `notices` list) whenever box's open notices change. A reconnect gets a fresh snapshot.
  */
 export interface StatusSnapshot {
   apps: AppStatus[];
+  /**
+   * Open notices, oldest first. Absent or empty: nothing needs a person. After the snapshot, an `event: notices` carries the full list whenever it changes.
+   */
+  notices?: Notice[];
 }
 export interface AppStatus {
   id: string;
@@ -67,6 +71,28 @@ export interface AppStatus {
    * When it entered this state, RFC 3339.
    */
   since: string;
+}
+/**
+ * Something box needs a person for, as box posted it to the notify webhook. It stays until box posts the matching all-clear.
+ */
+export interface Notice {
+  /**
+   * Stable while the condition lasts.
+   */
+  id: string;
+  /**
+   * The webhook's event word: stopped, rolled-back, unhealthy, host-guard.
+   */
+  event: string;
+  /**
+   * The sentence box wrote, as the webhook carried it.
+   */
+  text: string;
+  since: string;
+  /**
+   * The box command that deals with it, when there is one.
+   */
+  command?: string;
 }
 /**
  * GET /api/box/v1/me: who the edge signed in.

@@ -29,6 +29,8 @@ export function noteFor(
 ): Note | null {
   if (!status || status.state === 'up') return null;
   if (status.state === 'starting') return { kind: 'starting', text: 'starting', short: 'starting' };
+  // Stopped on purpose: said quietly, like starting, and nothing to fix.
+  if (status.state === 'stopped') return { kind: 'starting', text: 'stopped', short: 'stopped' };
   return {
     kind: 'down',
     text: `not answering since ${at(status.since)}`,
@@ -36,11 +38,16 @@ export function noteFor(
   };
 }
 
+/** Whether an app is wrong: not answering, or not yet. Stopped on purpose is not. */
+function needsALook(status: AppStatus | undefined): boolean {
+  return status !== undefined && (status.state === 'down' || status.state === 'starting');
+}
+
 /** How many apps are not answering or not yet answering. */
 export function problemCount(apps: App[], statuses: StatusMap): number {
   return apps.filter((app) => {
     const status = statuses[app.id];
-    return status !== undefined && status.state !== 'up';
+    return needsALook(status);
   }).length;
 }
 
@@ -51,10 +58,7 @@ export function problemCount(apps: App[], statuses: StatusMap): number {
 export function summaryLine(apps: App[], statuses: StatusMap): string {
   const total = apps.length;
   if (total === 0) return '';
-  const wrong = apps.filter((app) => {
-    const status = statuses[app.id];
-    return status !== undefined && status.state !== 'up';
-  });
+  const wrong = apps.filter((app) => needsALook(statuses[app.id]));
   if (wrong.length === 0) return total === 1 ? '1 app' : `${total} apps`;
   if (wrong.length > 1) return `${wrong.length} apps need a look`;
   const [app] = wrong;

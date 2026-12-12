@@ -35,6 +35,19 @@ describe('noteFor', () => {
     });
   });
 
+  it('says stopped, quietly, for an app the box was asked to stop', () => {
+    expect(noteFor(status('bazarr', 'stopped'), at)).toEqual({
+      kind: 'starting',
+      text: 'stopped',
+      short: 'stopped'
+    });
+  });
+
+  it('does not count a stopped app as needing a look', () => {
+    const apps = [app('bazarr', 'Bazarr')];
+    expect(summaryLine(apps, { bazarr: status('bazarr', 'stopped') })).toBe('1 app');
+  });
+
   it('says starting while an app has not answered yet', () => {
     expect(noteFor(status('bazarr', 'starting'), at)).toEqual({
       kind: 'starting',
