@@ -5,7 +5,7 @@
  */
 export type Group = 'torrent' | 'usenet' | 'indexers' | 'library' | 'media' | 'tools';
 /**
- * up: answering. starting: not yet answering since it (re)started. down: not answering.
+ * up: answering. down: not answering (two failed checks in a row). starting: reserved; v1 does not send it.
  */
 export type State = 'up' | 'starting' | 'down';
 
@@ -26,6 +26,10 @@ export interface Apps {
    * The enabled apps, in catalog order.
    */
   apps: App[];
+  /**
+   * The s5n release (chart version) the box runs.
+   */
+  s5n?: string;
 }
 export interface App {
   /**
@@ -45,6 +49,10 @@ export interface App {
    * Where it opens: a path on this host (/sonarr-4k) or an absolute https URL on its own host.
    */
   href: string;
+  /**
+   * The image tag the chart deploys for it, as pinned: 5.1.2, release-5.0.3. Absent when pinned by digest alone.
+   */
+  version?: string;
 }
 /**
  * GET /api/box/v1/status, Server-Sent Events. First event `snapshot`: every app's status. Then one `change` event (an AppStatus) per transition. A reconnect gets a fresh snapshot.
