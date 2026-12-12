@@ -1,0 +1,6 @@
+build/
+.svelte-kit/
+coverage/
+pnpm-lock.yaml
+contract/
+src/lib/api.gen.ts
