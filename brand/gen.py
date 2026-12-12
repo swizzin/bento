@@ -203,6 +203,10 @@ def main():
 
     put("wordmark/wordmark.svg", wordmark_svg())
     put("wordmark/wordmark-mint.svg", wordmark_svg(MINT))
+    # For pages that pick by prefers-color-scheme (a README's <picture>): the s5n
+    # theme's text colour on each side.
+    put("wordmark/wordmark-dark.svg", wordmark_svg("#E4ECEF"))
+    put("wordmark/wordmark-light.svg", wordmark_svg("#1B2328"))
 
     for pose, alt in GUS.items():
         put(f"gus/gus-{pose}.svg", gus_svg("crab-" + pose, alt))

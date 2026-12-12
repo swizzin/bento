@@ -1,4 +1,7 @@
-<img src="static/wordmark/wordmark-mint.svg" alt="s5n" width="236">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="static/wordmark/wordmark-dark.svg">
+  <img alt="s5n" src="static/wordmark/wordmark-light.svg" width="236">
+</picture>
 
 # bento
 
