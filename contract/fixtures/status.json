@@ -1,0 +1,16 @@
+{
+  "apps": [
+    { "id": "qbittorrent", "state": "up", "since": "2026-12-12T08:00:00Z" },
+    { "id": "qui", "state": "up", "since": "2026-12-12T08:00:00Z" },
+    { "id": "autobrr", "state": "up", "since": "2026-12-12T08:00:00Z" },
+    { "id": "prowlarr", "state": "up", "since": "2026-12-12T08:00:00Z" },
+    { "id": "sonarr", "state": "up", "since": "2026-12-12T08:00:00Z" },
+    { "id": "sonarr-4k", "state": "up", "since": "2026-12-12T08:00:00Z" },
+    { "id": "radarr", "state": "up", "since": "2026-12-12T08:00:00Z" },
+    { "id": "radarr-4k", "state": "up", "since": "2026-12-12T08:00:00Z" },
+    { "id": "bazarr", "state": "starting", "since": "2026-12-12T10:41:00Z" },
+    { "id": "plex", "state": "up", "since": "2026-12-12T08:00:00Z" },
+    { "id": "seerr", "state": "up", "since": "2026-12-12T08:00:00Z" },
+    { "id": "tautulli", "state": "down", "since": "2026-12-12T10:42:00Z" }
+  ]
+}

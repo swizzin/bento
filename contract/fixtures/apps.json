@@ -1,0 +1,17 @@
+{
+  "host": "box.example.com",
+  "apps": [
+    { "id": "qbittorrent", "app": "qbittorrent", "title": "qBittorrent", "group": "torrent", "href": "/qbittorrent" },
+    { "id": "qui", "app": "qui", "title": "qui", "group": "torrent", "href": "/qui" },
+    { "id": "autobrr", "app": "autobrr", "title": "autobrr", "group": "torrent", "href": "/autobrr" },
+    { "id": "prowlarr", "app": "prowlarr", "title": "Prowlarr", "group": "indexers", "href": "/prowlarr" },
+    { "id": "sonarr", "app": "sonarr", "title": "Sonarr", "group": "library", "href": "/sonarr" },
+    { "id": "sonarr-4k", "app": "sonarr", "title": "Sonarr 4K", "group": "library", "href": "/sonarr-4k" },
+    { "id": "radarr", "app": "radarr", "title": "Radarr", "group": "library", "href": "/radarr" },
+    { "id": "radarr-4k", "app": "radarr", "title": "Radarr 4K", "group": "library", "href": "/radarr-4k" },
+    { "id": "bazarr", "app": "bazarr", "title": "Bazarr", "group": "library", "href": "/bazarr" },
+    { "id": "plex", "app": "plex", "title": "Plex", "group": "media", "href": "https://plex.example.com" },
+    { "id": "seerr", "app": "seerr", "title": "Seerr", "group": "media", "href": "https://seerr.example.com" },
+    { "id": "tautulli", "app": "tautulli", "title": "Tautulli", "group": "media", "href": "/tautulli" }
+  ]
+}
