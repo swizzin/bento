@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { MARK_HEIGHT, MARK_WIDTH, PIECES, STEP } from './wordmark';
+import {
+  COLUMNS,
+  FILL_MS,
+  MARK_HEIGHT,
+  MARK_WIDTH,
+  PIECES,
+  STEP,
+  columnOf,
+  fillDelay
+} from './wordmark';
 
 describe('the wordmark', () => {
   it('is a 17 by 7 grid of pieces, six units each with a one unit gap', () => {
@@ -27,5 +36,29 @@ describe('the wordmark', () => {
       expect(piece.x).toBeLessThan(MARK_WIDTH);
       expect(piece.y).toBeLessThan(MARK_HEIGHT);
     }
+  });
+});
+
+describe('the fill schedule', () => {
+  it('reads a piece’s column off its x', () => {
+    expect(columnOf({ x: 0, y: 3 * STEP, lit: true })).toBe(0);
+    expect(columnOf({ x: 6 * STEP, y: 0, lit: true })).toBe(6);
+  });
+
+  it('sweeps left to right over about 400 ms', () => {
+    expect(fillDelay(0)).toBe(0);
+    expect(fillDelay(COLUMNS - 1)).toBe(FILL_MS);
+  });
+
+  it('never sends the sweep backwards', () => {
+    for (let column = 1; column < COLUMNS; column += 1) {
+      expect(fillDelay(column)).toBeGreaterThan(fillDelay(column - 1));
+    }
+  });
+
+  it('gives the last lit piece the last column’s delay', () => {
+    const last = PIECES.filter((piece) => piece.lit).at(-1);
+    expect(last).toBeDefined();
+    expect(fillDelay(columnOf(last!))).toBeLessThanOrEqual(FILL_MS);
   });
 });

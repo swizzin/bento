@@ -50,6 +50,12 @@ export function setTheme(theme: string): void {
   save();
 }
 
+/** Drops this device's pick, so the page follows the box's theme again. */
+export function useBoxTheme(): void {
+  prefs.theme = null;
+  save();
+}
+
 export function setAppearance(appearance: Appearance): void {
   prefs.appearance = appearance;
   save();

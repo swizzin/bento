@@ -1,5 +1,5 @@
 import type { Appearance } from './themes';
-import { THEMES } from './themes';
+import { themeExists } from './themes';
 
 export type Layout = 'list' | 'shelf';
 export type Grouping = 'by-job' | 'one-list';
@@ -7,7 +7,8 @@ export type Grouping = 'by-job' | 'one-list';
 export interface Prefs {
   layout: Layout;
   grouping: Grouping;
-  theme: string;
+  /** The theme this device picked; null follows the box's theme. */
+  theme: string | null;
   appearance: Appearance;
 }
 
@@ -27,7 +28,7 @@ export function defaultPrefs({
   return {
     layout: standalone && narrow ? 'shelf' : 'list',
     grouping: 'by-job',
-    theme: THEMES[0].name,
+    theme: null,
     appearance: 'system'
   };
 }
@@ -58,9 +59,7 @@ export function readPrefs(raw: string | null, fallback: Prefs): Prefs {
   return {
     layout: isLayout(stored.layout) ? stored.layout : fallback.layout,
     grouping: isGrouping(stored.grouping) ? stored.grouping : fallback.grouping,
-    theme: THEMES.some((theme) => theme.name === stored.theme)
-      ? (stored.theme as string)
-      : fallback.theme,
+    theme: stored.theme === null ? null : themeExists(stored.theme) ? stored.theme : fallback.theme,
     appearance: isAppearance(stored.appearance) ? stored.appearance : fallback.appearance
   };
 }

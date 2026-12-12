@@ -36,3 +36,19 @@ function build(): Piece[] {
 export const PIECES: Piece[] = build();
 export const MARK_WIDTH = 17 * STEP - 1;
 export const MARK_HEIGHT = 7 * STEP - 1;
+
+/** The mark's columns; the sweep crosses them left to right. */
+export const COLUMNS = 17;
+/** How long the sweep takes from the first column to the last. */
+export const FILL_MS = 400;
+
+/** The column a piece sits in. */
+export function columnOf(piece: Piece): number {
+  return Math.round(piece.x / STEP);
+}
+
+/** How long after the snapshot a piece lights: its column, spread over FILL_MS. */
+export function fillDelay(column: number): number {
+  const clamped = Math.min(COLUMNS - 1, Math.max(0, column));
+  return Math.round((clamped / (COLUMNS - 1)) * FILL_MS);
+}

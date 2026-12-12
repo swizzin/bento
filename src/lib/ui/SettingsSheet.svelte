@@ -6,23 +6,30 @@
     setGrouping,
     setLayout,
     setTheme,
-    system
+    system,
+    useBoxTheme
   } from '#lib/store.svelte';
   import type { Appearance } from '#lib/themes';
-  import { isDark, paletteFor, THEMES } from '#lib/themes';
+  import { isDark, paletteFor, parseTheme, resolveTheme, THEMES } from '#lib/themes';
   import { releaseLabel } from '#lib/meta';
 
   let {
     open = $bindable(false),
     me,
-    s5n
-  }: { open?: boolean; me: Me | null; s5n?: string } = $props();
+    s5n,
+    boxTheme
+  }: { open?: boolean; me: Me | null; s5n?: string; boxTheme?: string } = $props();
 
   let dialog = $state<HTMLDialogElement | null>(null);
 
   const release = $derived(releaseLabel(s5n));
 
-  const dark = $derived(isDark(prefs.appearance, system.dark));
+  const choice = $derived(resolveTheme(prefs.theme, boxTheme));
+  const boxName = $derived(parseTheme(boxTheme)?.name);
+
+  const dark = $derived(
+    choice.side ? choice.side === 'dark' : isDark(prefs.appearance, system.dark)
+  );
 
   const layouts = [
     { value: 'list', label: 'list' },
@@ -124,7 +131,7 @@
           type="button"
           class="swatch"
           role="radio"
-          aria-checked={prefs.theme === theme.name}
+          aria-checked={choice.name === theme.name}
           onclick={() => setTheme(theme.name)}
         >
           <span class="chips" aria-hidden="true">
@@ -134,24 +141,34 @@
             <i style={`background: ${palette.muted}`}></i>
           </span>
           {theme.name}
+          {#if boxName === theme.name}
+            <span class="tag">box default</span>
+          {/if}
         </button>
       {/each}
     </div>
+    {#if prefs.theme !== null && boxName}
+      <button type="button" class="linkbtn" onclick={useBoxTheme}> use the box’s theme </button>
+    {/if}
   </div>
 
   <div class="field">
     <span class="label" id="settings-appearance">Appearance</span>
-    <div class="seg wide" role="group" aria-labelledby="settings-appearance">
-      {#each appearances as option (option.value)}
-        <button
-          type="button"
-          aria-pressed={prefs.appearance === option.value}
-          onclick={() => setAppearance(option.value)}
-        >
-          {option.label}
-        </button>
-      {/each}
-    </div>
+    {#if choice.side}
+      <p class="hint">The theme pins {choice.name} to {choice.side}.</p>
+    {:else}
+      <div class="seg wide" role="group" aria-labelledby="settings-appearance">
+        {#each appearances as option (option.value)}
+          <button
+            type="button"
+            aria-pressed={prefs.appearance === option.value}
+            onclick={() => setAppearance(option.value)}
+          >
+            {option.label}
+          </button>
+        {/each}
+      </div>
+    {/if}
   </div>
 
   <div class="sheet-foot">

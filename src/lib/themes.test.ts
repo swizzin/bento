@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isDark, paletteFor, pairFor, THEMES } from './themes';
+import { isDark, paletteFor, pairFor, resolveTheme, THEMES } from './themes';
 
 describe('THEMES', () => {
   it('has box\u2019s eight pairs with s5n first and minimal second', () => {
@@ -53,5 +53,49 @@ describe('paletteFor', () => {
 
   it('names the variant after the palette, not the pair', () => {
     expect(paletteFor('catppuccin', true).name).toBe('mocha');
+  });
+});
+
+describe('resolveTheme', () => {
+  it('lets this device’s pick win over the box’s', () => {
+    expect(resolveTheme('dracula', 'minimal')).toEqual({ name: 'dracula', side: null });
+  });
+
+  it('uses the box’s theme until this device picks one', () => {
+    expect(resolveTheme(null, 'minimal')).toEqual({ name: 'minimal', side: null });
+  });
+
+  it('falls back to s5n with neither', () => {
+    expect(resolveTheme(null, undefined)).toEqual({ name: 's5n', side: null });
+  });
+
+  it('reads a pinned variant as its pair and its side', () => {
+    expect(resolveTheme(null, 'catppuccin-mocha')).toEqual({ name: 'catppuccin', side: 'dark' });
+    expect(resolveTheme('swizzin-flatly', undefined)).toEqual({
+      name: 'swizzin',
+      side: 'light'
+    });
+    expect(resolveTheme('nord-snow-storm', 'gruvbox')).toEqual({
+      name: 'nord',
+      side: 'light'
+    });
+  });
+
+  it('skips a name it does not know', () => {
+    expect(resolveTheme('nope', 'nord')).toEqual({ name: 'nord', side: null });
+    expect(resolveTheme('', 'solarized')).toEqual({ name: 'solarized', side: null });
+  });
+
+  it('knows every pair’s pinned variant', () => {
+    for (const theme of THEMES) {
+      expect(resolveTheme(null, `${theme.name}-${theme.dark.name}`)).toEqual({
+        name: theme.name,
+        side: 'dark'
+      });
+      expect(resolveTheme(null, `${theme.name}-${theme.light.name}`)).toEqual({
+        name: theme.name,
+        side: 'light'
+      });
+    }
   });
 });

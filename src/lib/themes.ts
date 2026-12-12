@@ -32,6 +32,38 @@ export function isDark(appearance: Appearance, systemDark: boolean): boolean {
   return appearance === 'dark';
 }
 
+export interface ThemeChoice {
+  /** The pair's name. */
+  name: string;
+  /** A pinned variant fixes the side; a bare pair follows the device's appearance. */
+  side: 'light' | 'dark' | null;
+}
+
+/** Reads a pair name, or a pinned `<pair>-<variant>` name, as its pair and side. */
+export function parseTheme(value: string | null | undefined): ThemeChoice | null {
+  if (!value) return null;
+  const pair = THEMES.find((theme) => theme.name === value);
+  if (pair) return { name: pair.name, side: null };
+  for (const theme of THEMES) {
+    if (`${theme.name}-${theme.dark.name}` === value) return { name: theme.name, side: 'dark' };
+    if (`${theme.name}-${theme.light.name}` === value) return { name: theme.name, side: 'light' };
+  }
+  return null;
+}
+
+/** This device's pick, else the box's theme, else s5n. */
+export function resolveTheme(
+  device: string | null | undefined,
+  box: string | undefined
+): ThemeChoice {
+  return parseTheme(device) ?? parseTheme(box) ?? { name: THEMES[0].name, side: null };
+}
+
+/** Whether a stored value names a theme this build knows. */
+export function themeExists(value: unknown): value is string {
+  return typeof value === 'string' && parseTheme(value) !== null;
+}
+
 export function paletteFor(name: string, dark: boolean): Palette {
   const pair = pairFor(name);
   return dark ? pair.dark : pair.light;

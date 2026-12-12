@@ -1,6 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import type { App } from './api.gen';
-import { filterApps, groupApps, initial, matches, whereText } from './apps';
+import {
+  emptyLine,
+  filterApps,
+  groupApps,
+  initial,
+  matches,
+  moveTarget,
+  pageOrder,
+  whereText
+} from './apps';
 
 function app(overrides: Partial<App> & Pick<App, 'id' | 'title' | 'group'>): App {
   return { app: overrides.app ?? overrides.id, href: `/${overrides.id}`, ...overrides } as App;
@@ -66,6 +75,76 @@ describe('the filter', () => {
     expect(filterApps(apps, 'arr').map((entry) => entry.id)).toEqual(['sonarr-4k']);
     expect(filterApps(apps, 'q').map((entry) => entry.id)).toEqual(['qbittorrent']);
     expect(filterApps(apps, 'u').map((entry) => entry.id)).toEqual(['tautulli']);
+  });
+});
+
+describe('pageOrder', () => {
+  it('orders matches the way the page shows them: groups in contract order', () => {
+    const mixed = [
+      app({ id: 'tautulli', title: 'Tautulli', group: 'media' }),
+      app({ id: 'sonarr', title: 'Sonarr', group: 'library' }),
+      app({ id: 'qbittorrent', title: 'qBittorrent', group: 'torrent' })
+    ];
+    expect(pageOrder(mixed).map((entry) => entry.id)).toEqual([
+      'qbittorrent',
+      'sonarr',
+      'tautulli'
+    ]);
+  });
+});
+
+describe('moveTarget', () => {
+  it('moves down through the matches', () => {
+    expect(moveTarget(0, 1, 3)).toBe(1);
+    expect(moveTarget(1, 1, 3)).toBe(2);
+  });
+
+  it('clamps at the end rather than wrapping', () => {
+    expect(moveTarget(2, 1, 3)).toBe(2);
+    expect(moveTarget(1, 2, 3)).toBe(2);
+  });
+
+  it('clamps at the start rather than wrapping', () => {
+    expect(moveTarget(0, -1, 3)).toBe(0);
+    expect(moveTarget(1, -2, 3)).toBe(0);
+  });
+
+  it('has nowhere to go when nothing matches', () => {
+    expect(moveTarget(0, 1, 0)).toBe(0);
+    expect(moveTarget(3, -1, 0)).toBe(0);
+  });
+});
+
+describe('the empty-result line', () => {
+  it('names the query that matched nothing', () => {
+    expect(emptyLine('zzz')).toBe('Nothing called \u201czzz\u201d');
+  });
+
+  it('trims the query it echoes', () => {
+    expect(emptyLine('  nope  ')).toBe('Nothing called \u201cnope\u201d');
+  });
+
+  it('says nothing when there is no query', () => {
+    expect(emptyLine('')).toBe('');
+    expect(emptyLine('   ')).toBe('');
+  });
+});
+
+describe('grouping while filtering', () => {
+  it('keeps the matches under their own groups, in contract order', () => {
+    const many = [
+      app({ id: 'tautulli', title: 'Tautulli', group: 'media' }),
+      app({ id: 'sonarr', title: 'Sonarr', group: 'library' }),
+      app({ id: 'radarr', title: 'Radarr', group: 'library' }),
+      app({ id: 'qbittorrent', title: 'qBittorrent', group: 'torrent' })
+    ];
+    const sections = groupApps(filterApps(many, 'a'));
+    expect(
+      sections.map((section) => [section.group, section.apps.map((entry) => entry.id)])
+    ).toEqual([
+      ['library', ['sonarr', 'radarr']],
+      ['media', ['tautulli']]
+    ]);
   });
 });
 

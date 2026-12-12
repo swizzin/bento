@@ -17,11 +17,11 @@ describe('defaultPrefs', () => {
     expect(defaultPrefs({ standalone: true, narrow: false }).layout).toBe('list');
   });
 
-  it('starts with s5n, grouped, following the system', () => {
+  it('starts with the box’s theme, grouped, following the system', () => {
     expect(fallback).toEqual({
       layout: 'list',
       grouping: 'by-job',
-      theme: 's5n',
+      theme: null,
       appearance: 'system'
     });
   });
@@ -63,5 +63,17 @@ describe('readPrefs', () => {
         fallback
       )
     ).toEqual({ ...fallback, layout: 'shelf' });
+  });
+
+  it('keeps a device’s theme, including a pinned variant', () => {
+    expect(readPrefs(JSON.stringify({ theme: 'gruvbox' }), fallback).theme).toBe('gruvbox');
+    expect(readPrefs(JSON.stringify({ theme: 'catppuccin-mocha' }), fallback).theme).toBe(
+      'catppuccin-mocha'
+    );
+  });
+
+  it('reads a stored null as “use the box’s theme”', () => {
+    const stored = JSON.stringify({ theme: null, layout: 'shelf' });
+    expect(readPrefs(stored, fallback)).toEqual({ ...fallback, layout: 'shelf' });
   });
 });

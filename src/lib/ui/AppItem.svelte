@@ -7,9 +7,16 @@
   let {
     app,
     status,
-    first = false,
+    target = false,
+    option = false,
     lazy = false
-  }: { app: App; status: AppStatus | undefined; first?: boolean; lazy?: boolean } = $props();
+  }: {
+    app: App;
+    status: AppStatus | undefined;
+    target?: boolean;
+    option?: boolean;
+    lazy?: boolean;
+  } = $props();
 
   const note = $derived(noteFor(status));
 </script>
@@ -18,8 +25,11 @@
   class="app"
   class:down={note?.kind === 'down'}
   class:starting={note?.kind === 'starting'}
-  class:first
+  class:target
   href={app.href}
+  id={option ? `app-${app.id}` : undefined}
+  role={option ? 'option' : undefined}
+  aria-selected={option ? target : undefined}
   data-sveltekit-reload
   aria-label={note ? `${app.title}, ${note.text}` : undefined}
   title={note?.text}
@@ -40,5 +50,8 @@
     </span>
   {:else}
     <span class="where">{whereText(app.href)}</span>
+  {/if}
+  {#if target && !lazy}
+    <span class="enter" aria-hidden="true">↵</span>
   {/if}
 </a>

@@ -38,6 +38,23 @@ export function filterApps(apps: App[], query: string): App[] {
   return apps.filter((app) => matches(app, query));
 }
 
+/** The page's order: groups in contract order, each group's apps as they arrived. */
+export function pageOrder(apps: App[]): App[] {
+  return groupApps(apps).flatMap((section) => section.apps);
+}
+
+/** Moves the Enter target through the matches, stopping at either end. */
+export function moveTarget(index: number, step: number, count: number): number {
+  if (count <= 0) return 0;
+  return Math.min(count - 1, Math.max(0, index + step));
+}
+
+/** The one quiet line when a typed filter matches nothing. */
+export function emptyLine(query: string): string {
+  const needle = query.trim();
+  return needle ? `Nothing called \u201c${needle}\u201d` : '';
+}
+
 /** The right-hand side of a row: a path as written, or an external host and an arrow. */
 export function whereText(href: string): string {
   if (!href.startsWith('https://')) return href;
