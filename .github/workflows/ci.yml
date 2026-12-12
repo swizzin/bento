@@ -31,6 +31,8 @@ jobs:
         run: pnpm check
       - name: lint
         run: pnpm lint
+      - name: icons
+        run: node scripts/check-icons.mjs
       - name: test
         run: pnpm test
       - name: build

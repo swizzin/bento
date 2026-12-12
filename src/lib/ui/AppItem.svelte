@@ -7,8 +7,9 @@
   let {
     app,
     status,
-    first = false
-  }: { app: App; status: AppStatus | undefined; first?: boolean } = $props();
+    first = false,
+    lazy = false
+  }: { app: App; status: AppStatus | undefined; first?: boolean; lazy?: boolean } = $props();
 
   const note = $derived(noteFor(status));
 </script>
@@ -23,7 +24,7 @@
   aria-label={note ? `${app.title}, ${note.text}` : undefined}
   title={note?.text}
 >
-  <Plate title={app.title} />
+  <Plate {app} {lazy} />
   <span class="name">{app.title}</span>
   {#if note}
     <span class="state">
