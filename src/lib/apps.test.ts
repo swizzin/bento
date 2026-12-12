@@ -51,6 +51,12 @@ describe('the filter', () => {
     expect(matches(apps[1], 'https://')).toBe(false);
   });
 
+  it('does not match the version', () => {
+    const pinned: App = { ...apps[1], version: '4.0.15' };
+    expect(matches(pinned, '4.0.15')).toBe(false);
+    expect(matches(pinned, 'sonarr')).toBe(true);
+  });
+
   it('keeps everything for an empty or blank query', () => {
     expect(filterApps(apps, '')).toEqual(apps);
     expect(filterApps(apps, '   ')).toEqual(apps);

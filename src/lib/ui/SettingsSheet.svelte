@@ -10,10 +10,17 @@
   } from '#lib/store.svelte';
   import type { Appearance } from '#lib/themes';
   import { isDark, paletteFor, THEMES } from '#lib/themes';
+  import { releaseLabel } from '#lib/meta';
 
-  let { open = $bindable(false), me }: { open?: boolean; me: Me | null } = $props();
+  let {
+    open = $bindable(false),
+    me,
+    s5n
+  }: { open?: boolean; me: Me | null; s5n?: string } = $props();
 
   let dialog = $state<HTMLDialogElement | null>(null);
+
+  const release = $derived(releaseLabel(s5n));
 
   const dark = $derived(isDark(prefs.appearance, system.dark));
 
@@ -150,6 +157,11 @@
   <div class="sheet-foot">
     {#if me}
       <span>signed in as <b>{me.user}</b></span>
+    {/if}
+    {#if release}
+      <span class="release">{release}</span>
+    {/if}
+    {#if me}
       <a href={me.logout} data-sveltekit-reload>sign out</a>
     {/if}
   </div>

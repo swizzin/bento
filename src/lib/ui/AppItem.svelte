@@ -25,7 +25,12 @@
   title={note?.text}
 >
   <Plate {app} {lazy} />
-  <span class="name">{app.title}</span>
+  <span class="titles">
+    <span class="name">{app.title}</span>
+    {#if app.version}
+      <span class="version">{app.version}</span>
+    {/if}
+  </span>
   {#if note}
     <span class="state">
       <span class="dot" aria-hidden="true"></span>

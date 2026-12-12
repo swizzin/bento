@@ -14,6 +14,7 @@
 
   let mode = $state<'loading' | 'ready' | 'error'>('loading');
   let host = $state('');
+  let s5n = $state<string | undefined>(undefined);
   let apps = $state<App[]>([]);
   let me = $state<Me | null>(null);
   let statuses = $state<StatusMap>({});
@@ -66,6 +67,7 @@
       const payload = (await appsResponse.json()) as Apps;
       me = meResponse.ok ? ((await meResponse.json()) as Me) : null;
       host = payload.host;
+      s5n = payload.s5n;
       apps = payload.apps;
       mode = 'ready';
       openStream();
@@ -195,9 +197,9 @@
     {:else if mode === 'ready' && apps.length === 0}
       <GusPanel pose="asleep" text="No apps yet." />
     {:else if mode === 'ready'}
-      <AppList {apps} {query} grouping={prefs.grouping} {statuses} />
+      <AppList {apps} {query} grouping={prefs.grouping} layout={prefs.layout} {statuses} />
     {/if}
   </main>
 </div>
 
-<SettingsSheet bind:open={settingsOpen} {me} />
+<SettingsSheet bind:open={settingsOpen} {me} {s5n} />

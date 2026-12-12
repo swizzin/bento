@@ -241,9 +241,23 @@ body[data-layout='list'] .wrap {
   background: #f6f8f9;
 }
 
+.titles {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+}
+
 .name {
   font-weight: 500;
   line-height: 1.25;
+}
+
+.version {
+  display: none;
+  font: 11px/1 var(--mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
 }
 
 .where {
@@ -333,6 +347,10 @@ body[data-layout='list'] .app:hover {
 
 body[data-layout='list'] .name {
   font-size: 15px;
+}
+
+body[data-layout='list'] .version {
+  display: inline;
 }
 
 body[data-layout='list'] .where,
@@ -599,6 +617,10 @@ body:has(dialog.sheet[open]) {
   font-weight: 500;
 }
 
+.sheet-foot .release {
+  font-size: 12px;
+}
+
 .sheet-foot a {
   color: var(--fg);
   text-decoration: none;
@@ -689,6 +711,10 @@ body:has(dialog.sheet[open]) {
   }
 
   body[data-layout='list'] .where {
+    display: none;
+  }
+
+  body[data-layout='list'] .version {
     display: none;
   }
 
