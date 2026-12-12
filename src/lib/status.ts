@@ -65,3 +65,12 @@ export function summaryLine(apps: App[], statuses: StatusMap): string {
   const status = statuses[app.id];
   return status?.state === 'starting' ? `${app.title} is starting` : `${app.title} isn't answering`;
 }
+
+/**
+ * The masthead's line: while filtering, how many apps match ("2 of 12"); otherwise the
+ * summary. Something wrong outranks the count, so a filter never hides it.
+ */
+export function mastheadLine(apps: App[], statuses: StatusMap, matched: number | null): string {
+  if (matched === null || problemCount(apps, statuses) > 0) return summaryLine(apps, statuses);
+  return `${matched} of ${apps.length}`;
+}

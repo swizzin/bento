@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { MARK_HEIGHT, MARK_WIDTH, PIECE, PIECES, columnOf, fillDelay } from '#lib/wordmark';
+  import { MARK_HEIGHT, MARK_WIDTH, PIECE, PIECES, fillDelay } from '#lib/wordmark';
 
   let { state = 'waiting' }: { state?: 'waiting' | 'sweep' | 'instant' } = $props();
 
@@ -30,7 +30,7 @@
         width={PIECE}
         height={PIECE}
         rx="1"
-        style={`transition-delay: ${fillDelay(columnOf(piece))}ms`}
+        style={`transition-delay: ${fillDelay(piece) ?? 0}ms`}
       />
     {/each}
   </g>

@@ -37,18 +37,48 @@ export const PIECES: Piece[] = build();
 export const MARK_WIDTH = 17 * STEP - 1;
 export const MARK_HEIGHT = 7 * STEP - 1;
 
-/** The mark's columns; the sweep crosses them left to right. */
-export const COLUMNS = 17;
-/** How long the sweep takes from the first column to the last. */
+/** How long the fill takes, from the first piece to the last. */
 export const FILL_MS = 400;
 
-/** The column a piece sits in. */
-export function columnOf(piece: Piece): number {
-  return Math.round(piece.x / STEP);
+/** The fill's seed: fixed, so the mark completes the same way on every load. */
+const SEED = 0x5e5;
+
+/** mulberry32: a small seeded generator, enough to shuffle 42 pieces. */
+function generator(seed: number): () => number {
+  let state = seed >>> 0;
+  return () => {
+    state = (state + 0x6d2b79f5) >>> 0;
+    let t = state;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
 }
 
-/** How long after the snapshot a piece lights: its column, spread over FILL_MS. */
-export function fillDelay(column: number): number {
-  const clamped = Math.min(COLUMNS - 1, Math.max(0, column));
-  return Math.round((clamped / (COLUMNS - 1)) * FILL_MS);
+/**
+ * The order the lit pieces arrive in: a seeded shuffle, so they come out of order the way a
+ * torrent's pieces do, and identically every time. Each entry is an index into PIECES.
+ */
+export function fillOrder(): number[] {
+  const lit = PIECES.flatMap((piece, index) => (piece.lit ? [index] : []));
+  const next = generator(SEED);
+  for (let i = lit.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(next() * (i + 1));
+    [lit[i], lit[j]] = [lit[j], lit[i]];
+  }
+  return lit;
+}
+
+export const FILL_ORDER: number[] = fillOrder();
+
+const DELAYS = new Map<Piece, number>(
+  FILL_ORDER.map((index, rank) => [
+    PIECES[index],
+    Math.round((rank / (FILL_ORDER.length - 1)) * FILL_MS)
+  ])
+);
+
+/** How long after the snapshot a lit piece turns on; null for an unlit one. */
+export function fillDelay(piece: Piece): number | null {
+  return DELAYS.get(piece) ?? null;
 }

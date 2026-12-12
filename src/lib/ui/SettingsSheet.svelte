@@ -104,7 +104,6 @@
         </button>
       {/each}
     </div>
-    <p class="hint">Remembered on this device.</p>
   </div>
 
   <div class="field">
@@ -170,6 +169,8 @@
       </div>
     {/if}
   </div>
+
+  <p class="hint remembered">Layout, groups and theme are remembered on this device.</p>
 
   <div class="sheet-foot">
     {#if me}

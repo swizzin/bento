@@ -4,7 +4,7 @@
   import { filterApps, moveTarget, pageOrder } from '#lib/apps';
   import { prefs, system, watchSystem } from '#lib/store.svelte';
   import type { StatusMap } from '#lib/status';
-  import { problemCount, summaryLine } from '#lib/status';
+  import { mastheadLine, problemCount } from '#lib/status';
   import { mayReload, signedOut } from '#lib/session';
   import { applyPalette, isDark, paletteFor, resolveTheme } from '#lib/themes';
   import AppList from '#lib/ui/AppList.svelte';
@@ -31,7 +31,7 @@
   const matches = $derived(pageOrder(filtered));
   const typing = $derived(query.trim() !== '');
   const targetApp = $derived(typing ? matches[Math.min(target, matches.length - 1)] : undefined);
-  const summary = $derived(summaryLine(apps, statuses));
+  const summary = $derived(mastheadLine(apps, statuses, query.trim() ? filtered.length : null));
   const wrong = $derived(problemCount(apps, statuses) > 0);
   const choice = $derived(resolveTheme(prefs.theme, boxTheme));
   const dark = $derived(

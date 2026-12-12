@@ -259,7 +259,9 @@ a {
 }
 
 :root[data-mode='dark'] .plate[data-plate='light'] {
-  background: #d5dee2;
+  /* The theme's own muted tone lifted toward its ink: light enough for a dark mark to read,
+     quiet enough that it is a tile and not the brightest thing on the page. */
+  background: color-mix(in oklab, var(--muted) 65%, var(--fg));
 }
 
 .titles {

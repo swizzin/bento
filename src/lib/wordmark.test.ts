@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import {
-  COLUMNS,
   FILL_MS,
+  FILL_ORDER,
   MARK_HEIGHT,
   MARK_WIDTH,
   PIECES,
   STEP,
-  columnOf,
-  fillDelay
+  fillDelay,
+  fillOrder
 } from './wordmark';
 
 describe('the wordmark', () => {
@@ -40,25 +40,43 @@ describe('the wordmark', () => {
 });
 
 describe('the fill schedule', () => {
-  it('reads a piece’s column off its x', () => {
-    expect(columnOf({ x: 0, y: 3 * STEP, lit: true })).toBe(0);
-    expect(columnOf({ x: 6 * STEP, y: 0, lit: true })).toBe(6);
+  const lit = PIECES.filter((piece) => piece.lit);
+
+  it('lights every lit piece within about 400 ms, the first at once and the last at the end', () => {
+    const delays = lit.map((piece) => fillDelay(piece) ?? -1);
+    expect(Math.min(...delays)).toBe(0);
+    expect(Math.max(...delays)).toBe(FILL_MS);
+    expect(new Set(delays).size).toBe(lit.length);
   });
 
-  it('sweeps left to right over about 400 ms', () => {
-    expect(fillDelay(0)).toBe(0);
-    expect(fillDelay(COLUMNS - 1)).toBe(FILL_MS);
+  it('is the same order on every load', () => {
+    expect(lit.map((piece) => fillDelay(piece))).toEqual(lit.map((piece) => fillDelay(piece)));
+    expect(FILL_ORDER).toEqual(fillOrder());
   });
 
-  it('never sends the sweep backwards', () => {
-    for (let column = 1; column < COLUMNS; column += 1) {
-      expect(fillDelay(column)).toBeGreaterThan(fillDelay(column - 1));
-    }
+  // Pieces arrive out of order, as a torrent's do: a sweep by column reads as a progress bar.
+  it('scatters the pieces rather than sweeping across the mark', () => {
+    const columns = lit.map((piece) => piece.x / STEP);
+    const delays = lit.map((piece) => fillDelay(piece) ?? -1);
+    expect(Math.abs(rankCorrelation(columns, delays))).toBeLessThan(0.3);
   });
 
-  it('gives the last lit piece the last column’s delay', () => {
-    const last = PIECES.filter((piece) => piece.lit).at(-1);
-    expect(last).toBeDefined();
-    expect(fillDelay(columnOf(last!))).toBeLessThanOrEqual(FILL_MS);
+  it('never lights an unlit piece', () => {
+    expect(fillDelay(PIECES.find((piece) => !piece.lit)!)).toBeNull();
   });
 });
+
+function ranks(values: number[]): number[] {
+  const order = values.map((value, index) => [value, index] as const).sort((a, b) => a[0] - b[0]);
+  const out = new Array<number>(values.length);
+  order.forEach(([, index], rank) => (out[index] = rank));
+  return out;
+}
+
+function rankCorrelation(a: number[], b: number[]): number {
+  const ra = ranks(a);
+  const rb = ranks(b);
+  const n = a.length;
+  const d2 = ra.reduce((sum, r, i) => sum + (r - rb[i]) ** 2, 0);
+  return 1 - (6 * d2) / (n * (n * n - 1));
+}

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { App, AppStatus } from './api.gen';
-import { clock, noteFor, problemCount, summaryLine } from './status';
+import { clock, mastheadLine, noteFor, problemCount, summaryLine } from './status';
 
 function app(id: string, title: string): App {
   return { id, app: id, title, group: 'tools', href: `/${id}` };
@@ -121,5 +121,21 @@ describe('problemCount', () => {
       })
     ).toBe(2);
     expect(problemCount(titles, {})).toBe(0);
+  });
+});
+
+describe('mastheadLine', () => {
+  const apps = [app('sonarr', 'Sonarr'), app('radarr', 'Radarr'), app('plex', 'Plex')];
+
+  it('counts the matches while filtering', () => {
+    expect(mastheadLine(apps, {}, 2)).toBe('2 of 3');
+  });
+
+  it('is the summary when not filtering', () => {
+    expect(mastheadLine(apps, {}, null)).toBe('3 apps');
+  });
+
+  it('keeps naming what is wrong while filtering', () => {
+    expect(mastheadLine(apps, { plex: status('plex', 'down') }, 1)).toBe("Plex isn't answering");
   });
 });
