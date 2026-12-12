@@ -1,0 +1,39 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - name: pnpm
+        run: npm install --global pnpm@12.24.0
+      - name: install
+        run: pnpm install --frozen-lockfile
+      - name: types
+        run: pnpm gen:types
+      - name: the generated types are checked in
+        run: git diff --exit-code
+      - name: check
+        run: pnpm check
+      - name: lint
+        run: pnpm lint
+      - name: test
+        run: pnpm test
+      - name: build
+        run: pnpm build
+      - name: container
+        run: docker build --tag bento:ci .
