@@ -30,6 +30,10 @@ export interface Apps {
    * The s5n release (chart version) the box runs.
    */
   s5n?: string;
+  /**
+   * The box's theme, as its values file names it: a pair (s5n, minimal, catppuccin) or a pinned variant (catppuccin-mocha). The page's default until a device picks its own.
+   */
+  theme?: string;
 }
 export interface App {
   /**

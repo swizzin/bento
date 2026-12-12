@@ -1,6 +1,7 @@
 {
   "host": "box.example.com",
   "s5n": "0.9.0",
+  "theme": "s5n",
   "apps": [
     {
       "id": "qbittorrent",
