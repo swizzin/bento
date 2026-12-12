@@ -1,0 +1,12 @@
+{
+  "extends": "$app/tsconfig",
+  "include": ["src", "test", "*"],
+  "compilerOptions": {
+    "strict": true,
+    // svelte-check does not resolve package.json subpath imports, so the same
+    // mapping is spelled here; Vite and tsc read package.json's "imports".
+    "paths": {
+      "#lib/*": ["./src/lib/*"]
+    }
+  }
+}

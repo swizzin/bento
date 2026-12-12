@@ -1,0 +1,679 @@
+@import 'tailwindcss';
+
+/* The s5n pair is the paint-before-hydration default; JS writes the chosen
+   pair's tokens onto :root, so these only show for the first frame. */
+:root {
+  color-scheme: light;
+  --bg: #f6f8f9;
+  --fg: #1b2328;
+  --muted: #5e6b73;
+  --dim: #d5dee2;
+  --accent: #0b7f6c;
+  --good: #2e7d4f;
+  --bad: #c0362c;
+  --on-accent: #ffffff;
+  --raised: color-mix(in oklab, var(--bg) 70%, white);
+  --hover: color-mix(in oklab, var(--raised) 88%, var(--accent));
+  --sans: 'Fira Sans', ui-sans-serif, system-ui, sans-serif;
+  --mono: 'Fira Code', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --bg: #11161b;
+    --fg: #e4ecef;
+    --muted: #71818a;
+    --dim: #1e2a30;
+    --accent: #3dd6b5;
+    --good: #4fd08a;
+    --bad: #f2706a;
+    --on-accent: #11161b;
+    --raised: color-mix(in oklab, var(--bg) 92%, white);
+  }
+}
+
+html {
+  background: var(--bg);
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font: 15px/1.5 var(--sans);
+  -webkit-font-smoothing: antialiased;
+  padding-block: 28px 40px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+
+a {
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.wrap {
+  max-width: 1040px;
+  margin: 0 auto;
+  display: grid;
+  gap: 28px;
+}
+
+body[data-layout='list'] .wrap {
+  max-width: 720px;
+}
+
+/* Masthead: what this is and where it is, then tools. */
+.mast {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px 24px;
+}
+
+.ident {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+}
+
+.mark {
+  display: block;
+  flex: none;
+  width: 118px;
+  height: 48px;
+  color: var(--fg);
+}
+
+.host {
+  font: 500 17px/1.2 var(--mono);
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+
+.summary {
+  font: 13px/1.4 var(--mono);
+  color: var(--muted);
+  margin-top: 4px;
+}
+
+.summary.bad {
+  color: var(--bad);
+}
+
+.tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.find {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 8px 0 10px;
+  border: 1px solid var(--dim);
+  border-radius: 10px;
+  background: var(--raised);
+  color: var(--muted);
+  width: 240px;
+}
+
+.find:focus-within {
+  border-color: var(--accent);
+  color: var(--fg);
+}
+
+.find input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: var(--fg);
+  font: 14px var(--sans);
+  outline: none;
+}
+
+.find input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.find kbd {
+  font: 11px var(--mono);
+  color: var(--muted);
+  border: 1px solid var(--dim);
+  border-radius: 5px;
+  padding: 1px 6px;
+}
+
+.find:focus-within kbd {
+  visibility: hidden;
+}
+
+.iconbtn {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid var(--dim);
+  border-radius: 10px;
+  background: var(--raised);
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.iconbtn:hover {
+  color: var(--fg);
+  border-color: var(--accent);
+}
+
+/* Groups and the shared row shape. */
+.groups {
+  display: grid;
+  gap: 24px;
+}
+
+.group {
+  font: 500 11px/1 var(--mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin: 0 0 10px 2px;
+}
+
+.flat .group {
+  display: none;
+}
+
+.flat.groups {
+  gap: 0;
+}
+
+.app {
+  text-decoration: none;
+  color: inherit;
+  position: relative;
+  transition:
+    background 0.15s,
+    border-color 0.15s;
+}
+
+.plate {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  background: var(--dim);
+  color: var(--fg);
+  font: 600 13px/1 var(--sans);
+}
+
+.name {
+  font-weight: 500;
+  line-height: 1.25;
+}
+
+.where {
+  font: 12px var(--mono);
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.note {
+  font: 12px var(--mono);
+  white-space: nowrap;
+}
+
+.note .short {
+  display: none;
+}
+
+.app.down .note {
+  color: var(--bad);
+}
+
+.app.starting .note {
+  color: var(--muted);
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--bad);
+  flex: none;
+}
+
+.app.starting .dot {
+  background: var(--muted);
+  animation: pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.3;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app.starting .dot {
+    animation: none;
+  }
+}
+
+.app.first {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.empty {
+  color: var(--muted);
+  font: 13px var(--mono);
+  padding: 18px 2px;
+}
+
+/* List: one column of rows, like a settings list. */
+body[data-layout='list'] .apps {
+  border: 1px solid var(--dim);
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--raised);
+}
+
+body[data-layout='list'] .app {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 11px 16px;
+  min-height: 52px;
+}
+
+body[data-layout='list'] .app + .app {
+  border-top: 1px solid var(--dim);
+}
+
+body[data-layout='list'] .app:hover {
+  background: var(--hover);
+}
+
+body[data-layout='list'] .name {
+  font-size: 15px;
+}
+
+body[data-layout='list'] .where,
+body[data-layout='list'] .state {
+  margin-left: auto;
+}
+
+body[data-layout='list'] .state {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Shelf: icons with names under them, a phone's home screen. */
+body[data-layout='shelf'] .apps {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  gap: 8px;
+}
+
+body[data-layout='shelf'] .app {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 8px;
+  padding: 16px 6px 12px;
+  border-radius: 14px;
+  text-align: center;
+}
+
+body[data-layout='shelf'] .app:hover {
+  background: var(--raised);
+}
+
+body[data-layout='shelf'] .plate {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  font-size: 19px;
+}
+
+body[data-layout='shelf'] .app:hover .plate {
+  background: color-mix(in oklab, var(--dim) 82%, var(--accent));
+}
+
+body[data-layout='shelf'] .name {
+  font-size: 14px;
+}
+
+body[data-layout='shelf'] .where {
+  display: none;
+}
+
+body[data-layout='shelf'] .state {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  max-width: 100%;
+}
+
+body[data-layout='shelf'] .note {
+  font-size: 11px;
+}
+
+body[data-layout='shelf'] .note .long {
+  display: none;
+}
+
+body[data-layout='shelf'] .note .short {
+  display: inline;
+}
+
+body[data-layout='shelf'] .dot {
+  width: 6px;
+  height: 6px;
+}
+
+body[data-layout='shelf'] .app.first {
+  outline-offset: 0;
+}
+
+/* Gus stands in for the list when there is nothing to list. */
+.gus {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  padding: 48px 0 24px;
+  text-align: center;
+}
+
+.gus img {
+  image-rendering: pixelated;
+  width: 108px;
+  height: auto;
+}
+
+.gus p {
+  margin: 0;
+  font: 14px var(--mono);
+  color: var(--muted);
+}
+
+.btn {
+  font: 500 13px var(--sans);
+  color: var(--on-accent);
+  background: var(--accent);
+  border: 0;
+  border-radius: 9px;
+  padding: 8px 16px;
+  cursor: pointer;
+}
+
+/* Settings: a sheet from the side on a wide screen, from the bottom on a phone. */
+dialog.sheet {
+  position: fixed;
+  inset: 0 0 0 auto;
+  margin: 0;
+  width: min(360px, 100%);
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  padding: calc(env(safe-area-inset-top, 0px) + 18px) 20px
+    calc(env(safe-area-inset-bottom, 0px) + 18px);
+  border: 0;
+  border-left: 1px solid var(--dim);
+  background: var(--bg);
+  color: var(--fg);
+  overflow-y: auto;
+  box-shadow: -24px 0 48px -24px rgb(0 0 0 / 0.35);
+}
+
+dialog.sheet[open] {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+dialog.sheet::backdrop {
+  background: color-mix(in oklab, var(--bg) 40%, transparent);
+  backdrop-filter: blur(2px);
+}
+
+body:has(dialog.sheet[open]) {
+  overflow: hidden;
+}
+
+.sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.sheet h2 {
+  margin: 0;
+  font: 600 16px var(--sans);
+}
+
+.field {
+  display: grid;
+  gap: 8px;
+}
+
+.label {
+  font: 500 11px/1 var(--mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.hint {
+  margin: 0;
+  font: 12px var(--mono);
+  color: var(--muted);
+}
+
+.seg {
+  display: inline-flex;
+  border: 1px solid var(--dim);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.seg button {
+  font: inherit;
+  color: var(--muted);
+  background: transparent;
+  border: 0;
+  padding: 5px 10px;
+  cursor: pointer;
+}
+
+.seg button + button {
+  border-left: 1px solid var(--dim);
+}
+
+.seg button[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.seg.wide {
+  display: flex;
+}
+
+.seg.wide button {
+  flex: 1;
+  padding: 8px 10px;
+}
+
+.swatches {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 8px;
+}
+
+.swatch {
+  display: grid;
+  gap: 6px;
+  padding: 8px;
+  border: 1px solid var(--dim);
+  border-radius: 10px;
+  background: var(--raised);
+  color: var(--fg);
+  font: 12px var(--mono);
+  cursor: pointer;
+  text-align: left;
+}
+
+.swatch[aria-checked='true'] {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+.swatch .chips {
+  display: flex;
+  height: 18px;
+  border-radius: 5px;
+  overflow: hidden;
+}
+
+.swatch .chips i {
+  flex: 1;
+}
+
+.sheet-foot {
+  margin-top: auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding-top: 16px;
+  border-top: 1px solid var(--dim);
+  font: 13px var(--mono);
+  color: var(--muted);
+}
+
+.sheet-foot b {
+  color: var(--fg);
+  font-weight: 500;
+}
+
+.sheet-foot a {
+  color: var(--fg);
+  text-decoration: none;
+  border-bottom: 1px solid var(--dim);
+}
+
+/* Phone: the tools move into a bar fixed at the bottom. */
+@media (max-width: 639px) {
+  body {
+    padding-block: 18px 28px;
+    padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 90px);
+  }
+
+  .wrap {
+    gap: 22px;
+  }
+
+  .mast {
+    flex-wrap: nowrap;
+  }
+
+  .ident {
+    gap: 12px;
+  }
+
+  .mark {
+    width: 72px;
+    height: auto;
+  }
+
+  .host {
+    font-size: 15px;
+  }
+
+  .summary {
+    font-size: 12px;
+  }
+
+  .tools {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 5;
+    padding: 10px max(16px, env(safe-area-inset-right, 0px))
+      calc(env(safe-area-inset-bottom, 0px) + 10px) max(16px, env(safe-area-inset-left, 0px));
+    background: color-mix(in oklab, var(--bg) 88%, transparent);
+    backdrop-filter: blur(8px);
+    border-top: 1px solid var(--dim);
+  }
+
+  .find {
+    flex: 1;
+    width: auto;
+    height: 42px;
+  }
+
+  .find kbd {
+    display: none;
+  }
+
+  .iconbtn {
+    width: 42px;
+    height: 42px;
+  }
+
+  body[data-layout='shelf'] .apps {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 4px;
+  }
+
+  body[data-layout='shelf'] .app {
+    padding: 10px 2px;
+  }
+
+  body[data-layout='shelf'] .plate {
+    width: 36px;
+    height: 36px;
+    font-size: 16px;
+  }
+
+  body[data-layout='shelf'] .name {
+    font-size: 12px;
+  }
+
+  body[data-layout='list'] .where {
+    display: none;
+  }
+
+  dialog.sheet {
+    inset: auto 0 0 0;
+    width: 100%;
+    height: auto;
+    max-height: 85dvh;
+    border-left: 0;
+    border-top: 1px solid var(--dim);
+    border-radius: 18px 18px 0 0;
+    box-shadow: 0 -24px 48px -24px rgb(0 0 0 / 0.35);
+  }
+
+  .swatches {
+    grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
+  }
+}

@@ -1,0 +1,7 @@
+# pnpm's supply-chain policy: the versions below were published less than a day
+# before this lockfile was cut. They are the newest releases of well-known
+# packages, reviewed by hand at that moment, not a blanket opt-out.
+minimumReleaseAgeExclude:
+  - '@sveltejs/load-config@0.2.4'
+  - eslint@10.17.0
+  - svelte-check@4.8.0

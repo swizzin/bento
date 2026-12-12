@@ -2,5 +2,7 @@ build/
 .svelte-kit/
 coverage/
 pnpm-lock.yaml
+brand/
 contract/
 src/lib/api.gen.ts
+static/
