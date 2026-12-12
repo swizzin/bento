@@ -51,6 +51,7 @@ const VARS: Record<keyof Omit<Palette, 'name'>, string> = {
 /** Writes the palette onto an element as the design's custom properties. */
 export function applyPalette(el: HTMLElement, palette: Palette, dark: boolean): void {
   el.style.setProperty('color-scheme', dark ? 'dark' : 'light');
+  el.dataset.mode = dark ? 'dark' : 'light';
   for (const [key, prop] of Object.entries(VARS)) {
     el.style.setProperty(prop, palette[key as keyof typeof VARS]);
   }

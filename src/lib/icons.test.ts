@@ -35,7 +35,7 @@ describe('the icon table', () => {
     const plated = Object.entries(APP_ICONS)
       .filter(([, icon]) => icon.plate)
       .map(([id]) => id);
-    expect(plated.sort()).toEqual(['autobrr', 'jackett', 'sonarr']);
+    expect(plated.sort()).toEqual(['autobrr', 'jackett', 'radarr', 'sonarr', 'tautulli']);
   });
 });
 

@@ -1,6 +1,10 @@
 import type { App } from './api.gen';
 
-/** A ground that keeps a mark readable when the theme's own would hide it. */
+/**
+ * A ground that keeps a mark readable when the theme's own would hide it:
+ * 'dark' for a pale mark (used in light themes), 'light' for a dark mark (used
+ * in dark themes).
+ */
 export type Plate = 'light' | 'dark';
 
 export interface AppIcon {
@@ -19,12 +23,12 @@ export const APP_ICONS: Record<string, AppIcon> = {
   transmission: { file: 'transmission.svg' },
   deluge: { file: 'deluge.png' },
   sonarr: { file: 'sonarr.svg', plate: 'dark' },
-  radarr: { file: 'radarr.svg' },
+  radarr: { file: 'radarr.svg', plate: 'light' },
   prowlarr: { file: 'prowlarr.svg' },
   jackett: { file: 'jackett.png', plate: 'light' },
   nzbhydra2: { file: 'nzbhydra2.svg' },
   plex: { file: 'plex.svg' },
-  tautulli: { file: 'tautulli.svg' },
+  tautulli: { file: 'tautulli.svg', plate: 'light' },
   seerr: { file: 'seerr.svg' },
   jellyfin: { file: 'jellyfin.svg' },
   emby: { file: 'emby.png' },
