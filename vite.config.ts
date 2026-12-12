@@ -3,6 +3,7 @@ import { sveltekit } from '@sveltejs/kit/vite';
 import { vitePreprocess } from '@sveltejs/vite-plugin-svelte';
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'vitest/config';
+import { mockApi } from './src/lib/dev/mock-api.ts';
 
 export default defineConfig({
   plugins: [
@@ -12,7 +13,8 @@ export default defineConfig({
       // One shell for every path: the box serves bento at / and nginx answers
       // unknown paths with index.html too.
       adapter: adapter({ fallback: 'index.html' })
-    })
+    }),
+    mockApi()
   ],
   test: {
     include: ['src/**/*.test.ts'],
