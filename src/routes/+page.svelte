@@ -5,6 +5,7 @@
   import { prefs, system, watchSystem } from '#lib/store.svelte';
   import type { StatusMap } from '#lib/status';
   import { problemCount, summaryLine } from '#lib/status';
+  import { mayReload, signedOut } from '#lib/session';
   import { applyPalette, isDark, paletteFor } from '#lib/themes';
   import AppList from '#lib/ui/AppList.svelte';
   import GusPanel from '#lib/ui/GusPanel.svelte';
@@ -54,9 +55,13 @@
     mode = 'loading';
     try {
       const [appsResponse, meResponse] = await Promise.all([
-        fetch('/api/box/v1/apps', { credentials: 'same-origin' }),
-        fetch('/api/box/v1/me', { credentials: 'same-origin' })
+        fetch('/api/box/v1/apps', { credentials: 'same-origin', redirect: 'manual' }),
+        fetch('/api/box/v1/me', { credentials: 'same-origin', redirect: 'manual' })
       ]);
+      if (signedOut(appsResponse) && mayReload(Date.now(), sessionStore())) {
+        location.reload();
+        return;
+      }
       if (!appsResponse.ok) throw new Error(`the box API answered ${appsResponse.status}`);
       const payload = (await appsResponse.json()) as Apps;
       me = meResponse.ok ? ((await meResponse.json()) as Me) : null;
@@ -66,6 +71,14 @@
       openStream();
     } catch {
       mode = 'error';
+    }
+  }
+
+  function sessionStore(): Storage | null {
+    try {
+      return sessionStorage;
+    } catch {
+      return null;
     }
   }
 
