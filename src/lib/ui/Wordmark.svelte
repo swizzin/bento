@@ -1,0 +1,25 @@
+<script lang="ts">
+  import { MARK_HEIGHT, MARK_WIDTH, PIECE, PIECES } from '#lib/wordmark';
+
+  const lit = PIECES.filter((piece) => piece.lit);
+  const unlit = PIECES.filter((piece) => !piece.lit);
+</script>
+
+<svg
+  class="mark"
+  viewBox={`0 0 ${MARK_WIDTH} ${MARK_HEIGHT}`}
+  role="img"
+  aria-label="s5n"
+  xmlns="http://www.w3.org/2000/svg"
+>
+  <g fill="currentColor" opacity="0.09">
+    {#each unlit as piece, index (index)}
+      <rect x={piece.x} y={piece.y} width={PIECE} height={PIECE} rx="1" />
+    {/each}
+  </g>
+  <g fill="currentColor">
+    {#each lit as piece, index (index)}
+      <rect x={piece.x} y={piece.y} width={PIECE} height={PIECE} rx="1" />
+    {/each}
+  </g>
+</svg>

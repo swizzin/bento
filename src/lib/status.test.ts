@@ -1,0 +1,112 @@
+import { describe, expect, it } from 'vitest';
+import type { App, AppStatus } from './api.gen';
+import { clock, noteFor, problemCount, summaryLine } from './status';
+
+function app(id: string, title: string): App {
+  return { id, app: id, title, group: 'tools', href: `/${id}` };
+}
+
+function status(id: string, state: AppStatus['state'], since = '2026-12-12T10:42:00Z'): AppStatus {
+  return { id, state, since };
+}
+
+const titles = [
+  app('qbittorrent', 'qBittorrent'),
+  app('tautulli', 'Tautulli'),
+  app('bazarr', 'Bazarr')
+];
+
+const at = () => '10:42';
+
+describe('noteFor', () => {
+  it('says nothing while an app answers', () => {
+    expect(noteFor(status('tautulli', 'up'), at)).toBeNull();
+  });
+
+  it('says nothing before the first status arrives', () => {
+    expect(noteFor(undefined, at)).toBeNull();
+  });
+
+  it('names the time a down app stopped answering', () => {
+    expect(noteFor(status('tautulli', 'down'), at)).toEqual({
+      kind: 'down',
+      text: 'not answering since 10:42',
+      short: 'not answering'
+    });
+  });
+
+  it('says starting while an app has not answered yet', () => {
+    expect(noteFor(status('bazarr', 'starting'), at)).toEqual({
+      kind: 'starting',
+      text: 'starting',
+      short: 'starting'
+    });
+  });
+});
+
+describe('clock', () => {
+  it('is a local wall clock in HH:MM', () => {
+    expect(clock('2026-12-12T08:00:00Z')).toMatch(/^\d{2}:\d{2}$/);
+  });
+
+  it('survives a timestamp it cannot read', () => {
+    expect(clock('yesterday')).toBe('--:--');
+  });
+});
+
+describe('summaryLine', () => {
+  it('counts the apps while all of them answer', () => {
+    const statuses = {
+      qbittorrent: status('qbittorrent', 'up'),
+      tautulli: status('tautulli', 'up'),
+      bazarr: status('bazarr', 'up')
+    };
+    expect(summaryLine(titles, statuses)).toBe('3 apps');
+  });
+
+  it('counts an app that has not reported yet as quiet', () => {
+    expect(summaryLine(titles, { tautulli: status('tautulli', 'up') })).toBe('3 apps');
+  });
+
+  it('says one app by name when it is down', () => {
+    expect(summaryLine(titles, { tautulli: status('tautulli', 'down') })).toBe(
+      "Tautulli isn't answering"
+    );
+  });
+
+  it('says one app by name when it is starting', () => {
+    expect(summaryLine(titles, { bazarr: status('bazarr', 'starting') })).toBe(
+      'Bazarr is starting'
+    );
+  });
+
+  it('counts the trouble when there is more than one', () => {
+    expect(
+      summaryLine(titles, {
+        tautulli: status('tautulli', 'down'),
+        bazarr: status('bazarr', 'starting')
+      })
+    ).toBe('2 apps need a look');
+  });
+
+  it('says 1 app, not 1 apps', () => {
+    expect(summaryLine([titles[0]], {})).toBe('1 app');
+  });
+
+  it('is empty when there is nothing to count', () => {
+    expect(summaryLine([], {})).toBe('');
+  });
+});
+
+describe('problemCount', () => {
+  it('counts only apps that have reported a problem', () => {
+    expect(
+      problemCount(titles, {
+        tautulli: status('tautulli', 'down'),
+        bazarr: status('bazarr', 'starting'),
+        qbittorrent: status('qbittorrent', 'up')
+      })
+    ).toBe(2);
+    expect(problemCount(titles, {})).toBe(0);
+  });
+});

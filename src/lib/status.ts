@@ -1,0 +1,63 @@
+import type { App, AppStatus } from './api.gen';
+
+export type StatusMap = Record<string, AppStatus | undefined>;
+
+export interface Note {
+  kind: 'down' | 'starting';
+  /** The full sentence: "not answering since 10:42", "starting". */
+  text: string;
+  /** The shelf has one line under the name, so it says only what is wrong. */
+  short: string;
+}
+
+const HHMM = new Intl.DateTimeFormat('en-GB', {
+  hour: '2-digit',
+  minute: '2-digit',
+  hourCycle: 'h23'
+});
+
+/** Local wall-clock time, HH:MM. Local means the reader's timezone, not locale. */
+export function clock(iso: string): string {
+  const date = new Date(iso);
+  return Number.isNaN(date.getTime()) ? '--:--' : HHMM.format(date);
+}
+
+/** The row's note, or null while the app is up (or has not reported yet). */
+export function noteFor(
+  status: AppStatus | undefined,
+  at: (iso: string) => string = clock
+): Note | null {
+  if (!status || status.state === 'up') return null;
+  if (status.state === 'starting') return { kind: 'starting', text: 'starting', short: 'starting' };
+  return {
+    kind: 'down',
+    text: `not answering since ${at(status.since)}`,
+    short: 'not answering'
+  };
+}
+
+/** How many apps are not answering or not yet answering. */
+export function problemCount(apps: App[], statuses: StatusMap): number {
+  return apps.filter((app) => {
+    const status = statuses[app.id];
+    return status !== undefined && status.state !== 'up';
+  }).length;
+}
+
+/**
+ * The masthead's one line: silent about everything that works, and specific
+ * when one thing does not.
+ */
+export function summaryLine(apps: App[], statuses: StatusMap): string {
+  const total = apps.length;
+  if (total === 0) return '';
+  const wrong = apps.filter((app) => {
+    const status = statuses[app.id];
+    return status !== undefined && status.state !== 'up';
+  });
+  if (wrong.length === 0) return total === 1 ? '1 app' : `${total} apps`;
+  if (wrong.length > 1) return `${wrong.length} apps need a look`;
+  const [app] = wrong;
+  const status = statuses[app.id];
+  return status?.state === 'starting' ? `${app.title} is starting` : `${app.title} isn't answering`;
+}
