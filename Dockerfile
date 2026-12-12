@@ -2,7 +2,7 @@
 # second serves them from nginx as uid 101, which is why the base image is the
 # unprivileged one. It needs no writable path but /tmp (nginx keeps its pid,
 # temp bodies and caches there), so `--read-only --tmpfs /tmp` is enough.
-FROM node:22-alpine AS build
+FROM node:22.24.0-alpine@sha256:2dcba0c1231f6aeb65339ab6c76a46f4c1e5f697de5a48243abdcbf50edbc498 AS build
 WORKDIR /app
 RUN npm install --global pnpm@12.24.0
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
