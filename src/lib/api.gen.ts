@@ -81,7 +81,7 @@ export interface AppStatus {
  */
 export interface Notice {
   /**
-   * Stable while the condition lasts.
+   * Stable while the condition lasts: the event, and the app where it names one (unhealthy:radarr).
    */
   id: string;
   /**
@@ -89,7 +89,7 @@ export interface Notice {
    */
   event: string;
   /**
-   * The sentence box wrote, as the webhook carried it.
+   * The sentence box wrote for the webhook, without the box's name in front: the dashboard is the box. Plain text.
    */
   text: string;
   since: string;
