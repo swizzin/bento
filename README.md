@@ -12,7 +12,8 @@ only when an app is wrong.
 ## Commands
 
 - `pnpm dev` — serve on `http://localhost:5173` against the fixture API in
-  `contract/fixtures`. Tautulli flips every 15 seconds.
+  `contract/fixtures`. Tautulli flips every 15 seconds; `?notices=0|1|4` says
+  how many of box's notices the mock has open.
 - `pnpm check` — type-check the app and its Svelte components.
 - `pnpm lint` — `prettier --check` then `eslint`.
 - `pnpm test` — the logic: grouping, filtering, the status line, preferences.

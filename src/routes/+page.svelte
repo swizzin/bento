@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import type { App, AppStatus, Apps, Me, StatusSnapshot } from '#lib/api.gen';
+  import type { App, AppStatus, Apps, Me, Notice, StatusSnapshot } from '#lib/api.gen';
   import { filterApps, moveTarget, pageOrder } from '#lib/apps';
   import { prefs, system, watchSystem } from '#lib/store.svelte';
   import type { StatusMap } from '#lib/status';
@@ -9,6 +9,7 @@
   import { applyPalette, isDark, paletteFor, resolveTheme } from '#lib/themes';
   import AppList from '#lib/ui/AppList.svelte';
   import GusPanel from '#lib/ui/GusPanel.svelte';
+  import NoticeBanner from '#lib/ui/NoticeBanner.svelte';
   import SettingsSheet from '#lib/ui/SettingsSheet.svelte';
   import Wordmark from '#lib/ui/Wordmark.svelte';
 
@@ -19,6 +20,7 @@
   let apps = $state<App[]>([]);
   let me = $state<Me | null>(null);
   let statuses = $state<StatusMap>({});
+  let notices = $state<Notice[]>([]);
   let query = $state('');
   let target = $state(0);
   let fill = $state<'waiting' | 'sweep' | 'instant'>('waiting');
@@ -31,8 +33,10 @@
   const matches = $derived(pageOrder(filtered));
   const typing = $derived(query.trim() !== '');
   const targetApp = $derived(typing ? matches[Math.min(target, matches.length - 1)] : undefined);
-  const summary = $derived(mastheadLine(apps, statuses, query.trim() ? filtered.length : null));
-  const wrong = $derived(problemCount(apps, statuses) > 0);
+  const summary = $derived(
+    mastheadLine(apps, statuses, query.trim() ? filtered.length : null, notices.length)
+  );
+  const wrong = $derived(notices.length > 0 || problemCount(apps, statuses) > 0);
   const choice = $derived(resolveTheme(prefs.theme, boxTheme));
   const dark = $derived(
     choice.side ? choice.side === 'dark' : isDark(prefs.appearance, system.dark)
@@ -52,6 +56,7 @@
     source.addEventListener('snapshot', (event) => {
       const snapshot = JSON.parse((event as MessageEvent<string>).data) as StatusSnapshot;
       statuses = Object.fromEntries(snapshot.apps.map((status) => [status.id, status]));
+      notices = snapshot.notices ?? [];
       if (fill === 'waiting') {
         clearTimeout(fillTimer);
         fill = 'sweep';
@@ -61,6 +66,12 @@
       const change = JSON.parse((event as MessageEvent<string>).data) as AppStatus;
       statuses = { ...statuses, [change.id]: change };
     });
+    // The full list every time box's open notices change; box is the one that
+    // clears one, so the banner holds no state of its own beyond the toggle.
+    source.addEventListener('notices', (event) => {
+      const next = JSON.parse((event as MessageEvent<string>).data) as { notices: Notice[] };
+      notices = next.notices ?? [];
+    });
     stream = source;
   }
 
@@ -68,6 +79,7 @@
     stream?.close();
     stream = null;
     mode = 'loading';
+    notices = [];
     try {
       const [appsResponse, meResponse] = await Promise.all([
         fetch('/api/box/v1/apps', { credentials: 'same-origin', redirect: 'manual' }),
@@ -239,6 +251,10 @@
       </div>
     {/if}
   </header>
+
+  {#if mode === 'ready'}
+    <NoticeBanner {notices} />
+  {/if}
 
   <main id="main" aria-label="Your apps" aria-busy={mode === 'loading'}>
     {#if mode === 'error'}
