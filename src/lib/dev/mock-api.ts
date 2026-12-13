@@ -35,8 +35,7 @@ function notices(now: number): Notice[] {
       id: 'stopped:update',
       event: 'stopped',
       text: 'the update to 1.4.2 stopped at the install gate: sonarr did not become ready; the box is on 1.4.1',
-      since: since(30 * HOUR_MS),
-      command: 'box update --resume'
+      since: since(30 * HOUR_MS)
     },
     {
       id: 'rolled-back:bazarr',
