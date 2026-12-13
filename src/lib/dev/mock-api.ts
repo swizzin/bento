@@ -27,7 +27,7 @@ function notices(now: number): Notice[] {
     {
       id: 'unhealthy:radarr',
       event: 'unhealthy',
-      text: 'radarr is not ready (CrashLoopBackOff); box logs radarr',
+      text: 'radarr is not ready (CrashLoopBackOff)',
       since: since(3 * DAY_MS),
       command: 'box logs radarr'
     },
@@ -48,9 +48,8 @@ function notices(now: number): Notice[] {
     {
       id: 'host-guard',
       event: 'host-guard',
-      text: 'host guard is on: no host process reaches an app without the login; set guard.host to off in box.yaml and run sudo box bootstrap to turn it off',
-      since: since(20 * MINUTE_MS),
-      command: 'sudo box bootstrap'
+      text: 'host guard not on: the cluster record cannot be read; the update carried on, and the next run tries again',
+      since: since(20 * MINUTE_MS)
     }
   ];
 }

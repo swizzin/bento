@@ -41,20 +41,24 @@
           <span class="flag" aria-hidden="true"></span>
           <div class="line">
             <span class="sentence">{notice.text}</span>
-            {#if since}
-              <span class="since">{since}</span>
-            {/if}
-            {#if notice.command}
-              <span class="cmd">
-                <code>{notice.command}</code>
-                {#if canCopy}
-                  <button
-                    type="button"
-                    onclick={() => copy(notice)}
-                    aria-label="Copy {notice.command}"
-                  >
-                    {copied === notice.id ? 'Copied' : 'copy'}
-                  </button>
+            {#if since || notice.command}
+              <span class="meta">
+                {#if since}
+                  <span class="since">{since}</span>
+                {/if}
+                {#if notice.command}
+                  <span class="cmd">
+                    <code>{notice.command}</code>
+                    {#if canCopy}
+                      <button
+                        type="button"
+                        onclick={() => copy(notice)}
+                        aria-label="Copy {notice.command}"
+                      >
+                        {copied === notice.id ? 'Copied' : 'copy'}
+                      </button>
+                    {/if}
+                  </span>
                 {/if}
               </span>
             {/if}

@@ -137,8 +137,11 @@ a {
   gap: 9px;
   padding: 12px 16px 12px 14px;
   background: var(--raised);
-  border-left: 1px solid var(--flag);
-  border-radius: 0 10px 10px 0;
+  /* The list's own edge, so the banner reads as one of the page's surfaces; only
+     its left side carries the flag. */
+  border: 1px solid var(--dim);
+  border-left-color: var(--flag);
+  border-radius: 12px;
 }
 
 .rows {
@@ -161,7 +164,15 @@ a {
   background: var(--flag);
 }
 
+/* The sentence on its own line, then when and what to run: the same at every
+   width, so rows line up instead of wrapping wherever a sentence ends. */
 .line {
+  display: grid;
+  row-gap: 4px;
+  min-width: 0;
+}
+
+.meta {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
