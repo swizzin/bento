@@ -1,4 +1,5 @@
 import type { App, AppStatus } from './api.gen';
+import { noticesLine } from './notices';
 
 export type StatusMap = Record<string, AppStatus | undefined>;
 
@@ -67,10 +68,17 @@ export function summaryLine(apps: App[], statuses: StatusMap): string {
 }
 
 /**
- * The masthead's line: while filtering, how many apps match ("2 of 12"); otherwise the
- * summary. Something wrong outranks the count, so a filter never hides it.
+ * The masthead's line: box's open notices first; else, while filtering, how many
+ * apps match ("2 of 12"); otherwise the summary. Something wrong outranks the
+ * count, so a filter never hides it.
  */
-export function mastheadLine(apps: App[], statuses: StatusMap, matched: number | null): string {
+export function mastheadLine(
+  apps: App[],
+  statuses: StatusMap,
+  matched: number | null,
+  noticeCount = 0
+): string {
+  if (noticeCount > 0) return noticesLine(noticeCount);
   if (matched === null || problemCount(apps, statuses) > 0) return summaryLine(apps, statuses);
   return `${matched} of ${apps.length}`;
 }

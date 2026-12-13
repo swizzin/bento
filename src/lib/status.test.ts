@@ -138,4 +138,19 @@ describe('mastheadLine', () => {
   it('keeps naming what is wrong while filtering', () => {
     expect(mastheadLine(apps, { plex: status('plex', 'down') }, 1)).toBe("Plex isn't answering");
   });
+
+  it('puts box before everything an app is doing', () => {
+    expect(mastheadLine(apps, { plex: status('plex', 'down') }, 1, 2)).toBe('box needs a look (2)');
+  });
+
+  it('says one notice without a count', () => {
+    expect(mastheadLine(apps, {}, 2, 1)).toBe('box needs a look');
+  });
+
+  it('leaves the count alone when box has nothing open', () => {
+    expect(mastheadLine(apps, {}, 2, 0)).toBe('2 of 3');
+    expect(mastheadLine(apps, { plex: status('plex', 'down') }, null, 0)).toBe(
+      "Plex isn't answering"
+    );
+  });
 });
