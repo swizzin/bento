@@ -359,13 +359,15 @@ a {
   object-fit: contain;
 }
 
+/* Both fixed grounds come from the theme's own muted tone, far enough from the page for the
+   mark to read and near enough that the plate is a tile, not the heaviest or brightest thing
+   on the page. In a light theme the muted tone is already dark enough for a pale mark. */
 :root[data-mode='light'] .plate[data-plate='dark'] {
-  background: #2a3138;
+  background: var(--muted);
 }
 
 :root[data-mode='dark'] .plate[data-plate='light'] {
-  /* The theme's own muted tone lifted toward its ink: light enough for a dark mark to read,
-     quiet enough that it is a tile and not the brightest thing on the page. */
+  /* Lifted toward the ink: a dark theme's muted tone is too near its ground for a dark mark. */
   background: color-mix(in oklab, var(--muted) 65%, var(--fg));
 }
 
@@ -534,6 +536,25 @@ body[data-layout='shelf'] .plate.icon {
 
 body[data-layout='shelf'] .app:hover .plate:not([data-plate]) {
   background: color-mix(in oklab, var(--dim) 82%, var(--accent));
+}
+
+/* A down app's tile steps back: the mark dimmed and drained of colour, so the shelf says
+   which one at a glance without a colour cue, and the coral line under it says what. It is
+   still a link, so hovering, focusing or targeting it brings it back to full strength. Not a
+   ring (the ring is the Enter target) and not a dot on the corner (that reads as a badge). */
+body[data-layout='shelf'] .app.down .plate {
+  opacity: 0.45;
+  filter: grayscale(1);
+  transition:
+    opacity 0.15s,
+    filter 0.15s;
+}
+
+body[data-layout='shelf'] .app.down:hover .plate,
+body[data-layout='shelf'] .app.down:focus-visible .plate,
+body[data-layout='shelf'] .app.down.target .plate {
+  opacity: 1;
+  filter: none;
 }
 
 body[data-layout='shelf'] .name {
