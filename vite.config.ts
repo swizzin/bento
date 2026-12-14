@@ -10,8 +10,8 @@ export default defineConfig({
     tailwindcss(),
     sveltekit({
       preprocess: vitePreprocess(),
-      // One shell for every path: the box serves bento at / and nginx answers
-      // unknown paths with index.html too.
+      // One shell for every path: the box serves bento at / and the dashboard's
+      // API answers unknown paths with index.html too.
       adapter: adapter({ fallback: 'index.html' })
     }),
     mockApi()

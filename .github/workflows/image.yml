@@ -1,21 +1,21 @@
 name: image
 
 # Publishes ghcr.io/swizzin/bento when a version is tagged: v<version>, where
-# <version> is package.json's. Each architecture is built natively (amd64 and
-# arm64, so the smoke test runs on the architecture it was built for), pushed
-# as <version>-<arch> and signed; then one index is assembled over both and
-# signed, and named <version>, <major>.<minor>, latest and sha-<12>.
+# <version> is package.json's. The image is the page's files under /bento and
+# nothing that runs; s5n's image copies them in and the dashboard's API serves
+# them. One build covers amd64 and arm64: the build stage runs on the runner's
+# own platform and the final stage is files only, so no emulation is involved.
+# The index is named <version>, <major>.<minor>, latest and sha-<12>, and signed.
 #
 # A version is published once. s5n pins bento by tag and digest, so a version
 # tag that moved would be a different page under a name a box already trusts:
-# every leg refuses a version or commit that is already in the registry, and a
+# the job refuses a version or commit that is already in the registry, and a
 # fix is a new version. Only latest and <major>.<minor> move.
 #
-# The signatures are keyless (cosign, Sigstore's public instance): each one
-# names this workflow, this repository and the tag's ref, which is what a
-# verifier checks. Everything runs on GitHub-hosted runners, and a pull request
-# cannot start this workflow: ci.yml builds and smoke-tests the image on every
-# push, and this file only publishes it.
+# The signature is keyless (cosign, Sigstore's public instance): it names this
+# workflow, this repository and the tag's ref, which is what a verifier checks.
+# A pull request cannot start this workflow: ci.yml builds and checks the image
+# on every push, and this file only publishes it.
 
 on:
   push:
@@ -34,21 +34,13 @@ env:
 
 jobs:
   image:
-    name: build, test, push (${{ matrix.arch }})
-    runs-on: ${{ matrix.runner }}
-    timeout-minutes: 30
+    name: build, check, push, sign
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
     permissions:
       contents: read
       packages: write
       id-token: write
-    strategy:
-      fail-fast: true
-      matrix:
-        include:
-          - arch: amd64
-            runner: ubuntu-24.04
-          - arch: arm64
-            runner: ubuntu-24.04-arm
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -65,15 +57,14 @@ jobs:
             exit 1
           fi
           printf 'VERSION=%s\n' "${version}" >> "${GITHUB_ENV}"
-          printf 'TAG=%s-%s\n' "${version}" "${{ matrix.arch }}" >> "${GITHUB_ENV}"
 
       - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
 
-      - name: Build
-        run: docker buildx build --load --progress=plain --tag "${IMAGE}:${TAG}" .
-
-      - name: Smoke test
-        run: scripts/smoke.sh "${IMAGE}:${TAG}"
+      - name: Build and check
+        run: |
+          set -euo pipefail
+          docker buildx build --load --progress=plain --tag bento:check .
+          scripts/smoke.sh bento:check
 
       - uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3.7.0
         with:
@@ -84,57 +75,6 @@ jobs:
       - name: Push
         run: |
           set -euo pipefail
-          if docker buildx imagetools inspect "${IMAGE}:${TAG}" >/dev/null 2>&1; then
-            printf 'refusing to re-push %s: version %s is already published\n' "${TAG}" "${VERSION}" >&2
-            exit 1
-          fi
-          docker push "${IMAGE}:${TAG}"
-
-      - uses: sigstore/cosign-installer@7e8b541eb2e61bf99390e1afd4be13a184e9ebc5 # v3.10.1
-
-      - name: Sign the pushed digest
-        run: |
-          set -euo pipefail
-          digest=$(docker buildx imagetools inspect "${IMAGE}:${TAG}" --format '{{.Manifest.Digest}}')
-          printf 'signing %s: %s\n' "${TAG}" "${digest}"
-          cosign sign --yes "${IMAGE}@${digest}"
-
-  manifest:
-    name: assemble and sign
-    needs: image
-    runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    permissions:
-      contents: read
-      packages: write
-      id-token: write
-    steps:
-      - name: Version
-        run: printf 'VERSION=%s\n' "${GITHUB_REF_NAME#v}" >> "${GITHUB_ENV}"
-
-      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
-
-      - uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3.7.0
-        with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-
-      # buildx refuses annotations on a Docker manifest list, and the per-arch
-      # images are Docker media types; regctl builds the same index as OCI
-      # over the same digests, with the annotations the package page reads.
-      - name: Install regctl
-        run: |
-          set -euo pipefail
-          curl -fsSL -o regctl \
-            https://github.com/regclient/regclient/releases/download/v0.11.1/regctl-linux-amd64
-          printf '%s  %s\n' d3de5d4e1bc4d771a56a835294f597815b67bb6c0c32462a8aa880e2ba831620 regctl |
-            sha256sum -c -
-          install -m 0755 regctl /usr/local/bin/regctl
-
-      - name: Assemble the index
-        run: |
-          set -euo pipefail
           minor=$(cut -d. -f1-2 <<< "${VERSION}")
           sha="sha-${GITHUB_SHA::12}"
           for name in "${VERSION}" "${sha}"; do
@@ -143,27 +83,34 @@ jobs:
               exit 1
             fi
           done
-          annotations=(
-            --annotation "org.opencontainers.image.title=bento"
-            --annotation "org.opencontainers.image.description=The front door of one s5n box: names and addresses, and nothing that is fine."
-            --annotation "org.opencontainers.image.source=https://github.com/swizzin/bento"
-            --annotation "org.opencontainers.image.url=https://github.com/swizzin/bento"
-            --annotation "org.opencontainers.image.licenses=GPL-3.0-only"
-            --annotation "org.opencontainers.image.version=${VERSION}"
-            --annotation "org.opencontainers.image.revision=${GITHUB_SHA}"
-          )
-          for name in "${VERSION}" "${sha}" "${minor}" latest; do
-            regctl index create "${IMAGE}:${name}" "${annotations[@]}" \
-              --ref "${IMAGE}:${VERSION}-amd64" --ref "${IMAGE}:${VERSION}-arm64"
+          # The package page reads the index's annotations.
+          annotations=()
+          for kv in \
+            "org.opencontainers.image.title=bento" \
+            "org.opencontainers.image.description=The front door of one s5n box: the page's files, which s5n serves." \
+            "org.opencontainers.image.source=https://github.com/swizzin/bento" \
+            "org.opencontainers.image.url=https://github.com/swizzin/bento" \
+            "org.opencontainers.image.licenses=GPL-3.0-only" \
+            "org.opencontainers.image.version=${VERSION}" \
+            "org.opencontainers.image.revision=${GITHUB_SHA}"; do
+            annotations+=(--annotation "index:${kv}" --annotation "manifest:${kv}")
           done
+          docker buildx build --push --progress=plain \
+            --platform linux/amd64,linux/arm64 \
+            --provenance=false \
+            "${annotations[@]}" \
+            --metadata-file "${RUNNER_TEMP}/meta.json" \
+            --tag "${IMAGE}:${VERSION}" --tag "${IMAGE}:${sha}" \
+            --tag "${IMAGE}:${minor}" --tag "${IMAGE}:latest" \
+            .
+          printf 'DIGEST=%s\n' "$(jq -r '."containerimage.digest"' "${RUNNER_TEMP}/meta.json")" >> "${GITHUB_ENV}"
 
       - uses: sigstore/cosign-installer@7e8b541eb2e61bf99390e1afd4be13a184e9ebc5 # v3.10.1
 
-      # Every name points at one digest, so one signature covers them all.
+      # Every name points at one index, so one signature covers them all.
       - name: Sign the index
         run: |
           set -euo pipefail
-          digest=$(docker buildx imagetools inspect "${IMAGE}:${VERSION}" --format '{{.Manifest.Digest}}')
-          printf 'signing %s: %s\n' "${VERSION}" "${digest}"
-          cosign sign --yes "${IMAGE}@${digest}"
-          printf '%s:%s@%s\n' "${IMAGE}" "${VERSION}" "${digest}" >> "${GITHUB_STEP_SUMMARY}"
+          printf 'signing %s: %s\n' "${VERSION}" "${DIGEST}"
+          cosign sign --yes "${IMAGE}@${DIGEST}"
+          printf '%s:%s@%s\n' "${IMAGE}" "${VERSION}" "${DIGEST}" >> "${GITHUB_STEP_SUMMARY}"

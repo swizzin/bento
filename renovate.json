@@ -1,6 +1,6 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "description": "bento's dependencies arrive weekly, one pull request per kind, on Tuesdays (UTC): swizzin/containers takes Mondays and s5n's develop Wednesdays, so the three repositories' weekly runs never share a day. Every pin is exact and fourteen days old before Renovate offers it, the same window pnpm-workspace.yaml holds installs to. What merges itself is merged by Renovate once every check on its branch is green, not by GitHub's auto-merge (platformAutomerge off): main requires no status check, so GitHub would merge before CI had run. Nothing on main reaches a box until a version tag publishes the image, so a bump that merges itself is still read before it ships.",
+  "description": "bento's dependencies arrive weekly, one pull request per kind, on Tuesdays (UTC): swizzin/containers takes Mondays and s5n's develop Wednesdays, so the three repositories' weekly runs never share a day. Every pin is exact and fourteen days old before Renovate offers it, the same window pnpm-workspace.yaml holds installs to. What merges itself is merged by Renovate once every check on its branch is green, not by GitHub's auto-merge (platformAutomerge off): main requires no status check, so GitHub would merge before CI had run. Nothing on main reaches a box until a version tag publishes the image and s5n pins it, so a bump that merges itself is still read before it ships.",
   "extends": ["config:recommended", "helpers:pinGitHubActionDigests", "docker:pinDigests"],
   "schedule": ["* * * * 2"],
   "minimumReleaseAge": "14 days",
@@ -33,7 +33,7 @@
   ],
   "packageRules": [
     {
-      "description": "The npm packages, all build tooling (bento ships static files, so nothing in package.json reaches a box but what the build makes of it), move as one pull request. A patch or minor merges itself once CI's types, lint, tests, build and container are green.",
+      "description": "The npm packages, all build tooling (bento ships static files, so nothing in package.json reaches a box but what the build makes of it), move as one pull request. A patch or minor merges itself once CI's types, lint, tests, build and image check are green.",
       "matchManagers": ["npm"],
       "matchDepTypes": ["devDependencies"],
       "matchUpdateTypes": ["patch", "minor"],
@@ -66,13 +66,6 @@
       "description": "cosign's installer action, which installs the cosign release it was cut with, keeps its own pull request: it signs every published image, and s5n verifies those signatures. It merges itself like the other actions, inside a major.",
       "matchDepNames": ["sigstore/cosign-installer"],
       "groupName": "cosign"
-    },
-    {
-      "description": "nginx is the image's runtime, the one dependency a box actually runs. A patch, minor or digest merges itself once CI has built the container and the smoke test has fetched a page from it read-only, as the chart runs it.",
-      "matchDepNames": ["nginxinc/nginx-unprivileged"],
-      "groupName": "nginx",
-      "automerge": true,
-      "matchUpdateTypes": ["patch", "minor", "digest"]
     },
     {
       "description": "A major never merges itself, and none of the groups above take one (they name patch and minor), so it is one pull request per dependency, read by the maintainer, because a major is where an API, a config format or a default changes in ways the tests may not touch.",

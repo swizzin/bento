@@ -33,23 +33,26 @@ Node 22 and pnpm 12.
 it and reads nothing else. `src/lib/dev/mock-api.ts` serves the fixtures in
 development only.
 
-## The container
+## The image
+
+The image is the built page under `/bento` and nothing that runs: no server, no
+shell, about 3 MB. s5n's own image copies `/bento` in at build time and the
+dashboard's API serves it at `/`, so a box runs one pod for the dashboard. The
+API answers unknown paths with `index.html`, marks `/_app/immutable/` immutable
+for a year, and re-checks the shell and the manifest on every load.
 
 ```sh
 docker build -t bento .
-docker run --rm -p 8080:8080 --read-only --tmpfs /tmp bento
+scripts/smoke.sh bento
 ```
 
-nginx serves `build/` on 8080 as uid 101. Unknown paths answer with
-`index.html`; `/_app/immutable/` is immutable for a year and the shell and the
-manifest are re-checked on every load. The container needs no writable path but
-`/tmp`.
-`scripts/smoke.sh <image>` runs it that way and checks it; CI does on every push.
+`scripts/smoke.sh` checks that layout; CI runs it on every push. To look at the
+page itself, `pnpm build && pnpm preview`.
 
 ## Releases
 
 A release is a version tag, `v<version>`, naming `package.json`'s version.
-`image.yml` builds amd64 and arm64 natively, smoke-tests each, and publishes
+`image.yml` builds it once for amd64 and arm64, checks it, and publishes
 `ghcr.io/swizzin/bento` as `<version>`, `<major>.<minor>`, `latest` and
 `sha-<12>`, every name one signed index. A version is published once: a fix is a
 new version. s5n pins the image by tag and digest.
