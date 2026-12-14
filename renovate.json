@@ -1,16 +1,83 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "description": "bento's dependencies arrive weekly, one pull request per kind, on Tuesdays (UTC): swizzin/containers takes Mondays and s5n's develop Wednesdays, so the three repositories' weekly runs never share a day. Every pin is exact and fourteen days old before Renovate offers it, the same window pnpm-workspace.yaml holds installs to. What merges itself is merged by Renovate once every check on its branch is green, not by GitHub's auto-merge (platformAutomerge off): main requires no status check, so GitHub would merge before CI had run. Nothing on main reaches a box until a version tag publishes the image, so a bump that merges itself is still read before it ships.",
   "extends": ["config:recommended", "helpers:pinGitHubActionDigests", "docker:pinDigests"],
+  "schedule": ["* * * * 2"],
   "minimumReleaseAge": "14 days",
   "internalChecksFilter": "strict",
   "rangeStrategy": "pin",
+  "automerge": false,
+  "platformAutomerge": false,
+  "prHourlyLimit": 0,
+  "prConcurrentLimit": 0,
+  "osvVulnerabilityAlerts": true,
+  "vulnerabilityAlerts": {
+    "description": "A fix for a known vulnerability is opened at once, alone, labelled security: Renovate's own defaults take it out of the schedule and the groups below, so the weekly batch never holds one back.",
+    "labels": ["security"]
+  },
+  "lockFileMaintenance": {
+    "description": "Once a week the lockfile is re-resolved inside the ranges package.json already pins, which is how a transitive dependency moves: the direct ones are exact, so nothing else touches them. pnpm's own fourteen-day floor applies to the resolve, and the build and tests are its proof.",
+    "enabled": true,
+    "schedule": ["* * * * 2"],
+    "automerge": true
+  },
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "pnpm is named three times: package.json's packageManager, and the global install in the Dockerfile and in CI. Renovate's npm manager moves only the first, so this one moves the other two, and the pnpm rule below puts all three in one pull request.",
+      "managerFilePatterns": ["/^Dockerfile$/", "/^\\.github/workflows/[^/]+\\.ya?ml$/"],
+      "matchStrings": ["npm install --global pnpm@(?<currentValue>[0-9]+\\.[0-9]+\\.[0-9]+)"],
+      "depNameTemplate": "pnpm",
+      "datasourceTemplate": "npm"
+    }
+  ],
   "packageRules": [
     {
-      "description": "Dev tooling moves together, once a week.",
+      "description": "The npm packages, all build tooling (bento ships static files, so nothing in package.json reaches a box but what the build makes of it), move as one pull request. A patch or minor merges itself once CI's types, lint, tests, build and container are green.",
+      "matchManagers": ["npm"],
       "matchDepTypes": ["devDependencies"],
-      "matchUpdateTypes": ["minor", "patch"],
-      "groupName": "dev dependencies",
-      "schedule": ["before 6am on monday"]
+      "matchUpdateTypes": ["patch", "minor"],
+      "groupName": "npm packages",
+      "automerge": true
+    },
+    {
+      "description": "pnpm in every place it is named, as one pull request. It is not grouped with the packages: a pnpm minor can change how the lockfile is written, which is a different question from a library bump.",
+      "matchDepNames": ["pnpm"],
+      "groupName": "pnpm",
+      "automerge": true,
+      "matchUpdateTypes": ["patch", "minor"]
+    },
+    {
+      "description": "Node is the build's toolchain: the Dockerfile's build stage and CI's setup-node name it, and they move together so CI tests the Node the image is built with. Its own pull request, and it merges itself inside a major.",
+      "matchDepNames": ["node"],
+      "groupName": "node",
+      "automerge": true,
+      "matchUpdateTypes": ["patch", "minor", "digest"]
+    },
+    {
+      "description": "The GitHub Actions, pinned by digest, move as one pull request: they build and publish the image rather than ship in it, and one branch is one CI run to read.",
+      "matchManagers": ["github-actions"],
+      "matchDepNames": ["!node"],
+      "groupName": "github actions",
+      "automerge": true,
+      "matchUpdateTypes": ["patch", "minor", "digest"]
+    },
+    {
+      "description": "cosign's installer action, which installs the cosign release it was cut with, keeps its own pull request: it signs every published image, and s5n verifies those signatures. It merges itself like the other actions, inside a major.",
+      "matchDepNames": ["sigstore/cosign-installer"],
+      "groupName": "cosign"
+    },
+    {
+      "description": "nginx is the image's runtime, the one dependency a box actually runs. A patch, minor or digest merges itself once CI has built the container and the smoke test has fetched a page from it read-only, as the chart runs it.",
+      "matchDepNames": ["nginxinc/nginx-unprivileged"],
+      "groupName": "nginx",
+      "automerge": true,
+      "matchUpdateTypes": ["patch", "minor", "digest"]
+    },
+    {
+      "description": "A major never merges itself, and none of the groups above take one (they name patch and minor), so it is one pull request per dependency, read by the maintainer, because a major is where an API, a config format or a default changes in ways the tests may not touch.",
+      "matchUpdateTypes": ["major"],
+      "automerge": false
     }
   ]
 }
