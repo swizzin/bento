@@ -9,6 +9,8 @@ The front door of one s5n box: the apps it runs, under the name each one was
 given, at `/` behind the box's login. Names and addresses only. Status speaks
 only when an app is wrong.
 
+What is decided, what is proposed and what comes next: [docs/plan.md](docs/plan.md).
+
 ## Commands
 
 - `pnpm dev` — serve on `http://localhost:5173` against the fixture API in
