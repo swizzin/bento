@@ -44,3 +44,21 @@ nginx serves `build/` on 8080 as uid 101. Unknown paths answer with
 `index.html`; `/_app/immutable/` is immutable for a year and the shell and the
 manifest are re-checked on every load. The container needs no writable path but
 `/tmp`.
+`scripts/smoke.sh <image>` runs it that way and checks it; CI does on every push.
+
+## Releases
+
+A release is a version tag, `v<version>`, naming `package.json`'s version.
+`image.yml` builds amd64 and arm64 natively, smoke-tests each, and publishes
+`ghcr.io/swizzin/bento` as `<version>`, `<major>.<minor>`, `latest` and
+`sha-<12>`, every name one signed index. A version is published once: a fix is a
+new version. s5n pins the image by tag and digest.
+
+```sh
+cosign verify ghcr.io/swizzin/bento:<version> \
+  --certificate-identity-regexp '^https://github\.com/swizzin/bento/\.github/workflows/image\.yml@refs/tags/v' \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com
+```
+
+Dependencies arrive weekly, on Tuesdays (UTC); `renovate.json` says what merges
+itself and what waits.

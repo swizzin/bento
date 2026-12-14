@@ -39,3 +39,5 @@ jobs:
         run: pnpm build
       - name: container
         run: docker build --tag bento:ci .
+      - name: the container serves the page read-only
+        run: scripts/smoke.sh bento:ci
