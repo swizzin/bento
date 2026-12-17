@@ -1,8 +1,9 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "description": "bento's dependencies arrive weekly, one pull request per kind, on Tuesdays (UTC): swizzin/containers takes Mondays and s5n's develop Wednesdays, so the three repositories' weekly runs never share a day. Every pin is exact and fourteen days old before Renovate offers it, the same window pnpm-workspace.yaml holds installs to. What merges itself is merged by Renovate once every check on its branch is green, not by GitHub's auto-merge (platformAutomerge off): main requires no status check, so GitHub would merge before CI had run. Nothing on main reaches a box until a version tag publishes the image and s5n pins it, so a bump that merges itself is still read before it ships.",
+  "description": "bento's dependencies arrive weekly, one pull request per kind, on Tuesdays (UTC): swizzin/containers takes Mondays and s5n's develop Wednesdays, so the three repositories' weekly runs never share a day. The batch opens only in Tuesday's first eight hours and merges only after them: a release inside the window updates the open branch, one after it waits a week, so a pull request merged that morning is not reopened the same afternoon. Eight hours, because the hosted app runs every few hours at no fixed time; the fourteen-day age does not stop a repeat, since its cutoff moves with each run. Every pin is exact and fourteen days old before Renovate offers it, the same window pnpm-workspace.yaml holds installs to. What merges itself is merged by Renovate once every check on its branch is green, not by GitHub's auto-merge (platformAutomerge off): main requires no status check, so GitHub would merge before CI had run. Nothing on main reaches a box until a version tag publishes the image and s5n pins it, so a bump that merges itself is still read before it ships.",
   "extends": ["config:recommended", "helpers:pinGitHubActionDigests", "docker:pinDigests"],
-  "schedule": ["* * * * 2"],
+  "schedule": ["* 0-7 * * 2"],
+  "automergeSchedule": ["* 8-23 * * 2", "* * * * 0-1,3-6"],
   "minimumReleaseAge": "14 days",
   "internalChecksFilter": "strict",
   "rangeStrategy": "pin",
@@ -12,13 +13,14 @@
   "prConcurrentLimit": 0,
   "osvVulnerabilityAlerts": true,
   "vulnerabilityAlerts": {
-    "description": "A fix for a known vulnerability is opened at once, alone, labelled security: Renovate's own defaults take it out of the schedule and the groups below, so the weekly batch never holds one back.",
-    "labels": ["security"]
+    "description": "A fix for a known vulnerability is opened at once, alone, labelled security: Renovate's own defaults take it out of the schedule and the groups below, so the weekly batch never holds one back, and it merges the moment its checks are green.",
+    "labels": ["security"],
+    "automergeSchedule": ["at any time"]
   },
   "lockFileMaintenance": {
     "description": "Once a week the lockfile is re-resolved inside the ranges package.json already pins, which is how a transitive dependency moves: the direct ones are exact, so nothing else touches them. pnpm's own fourteen-day floor applies to the resolve, and the build and tests are its proof.",
     "enabled": true,
-    "schedule": ["* * * * 2"],
+    "schedule": ["* 0-7 * * 2"],
     "automerge": true
   },
   "customManagers": [
