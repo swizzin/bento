@@ -6,7 +6,7 @@
 # The build stage runs on the builder's own platform (the output is the same
 # files for every architecture), and the final stage has no RUN, so a
 # multi-architecture build needs no emulation.
-FROM --platform=$BUILDPLATFORM node:22.24.0-alpine@sha256:2dcba0c1231f6aeb65339ab6c76a46f4c1e5f697de5a48243abdcbf50edbc498 AS build
+FROM --platform=$BUILDPLATFORM node:26.13.1-alpine@sha256:6bd9ab43c0ec0190ca7b2d193906cb8b7edf6e7f4afa43ddeccd6452710bffb5 AS build
 WORKDIR /app
 RUN npm install --global pnpm@12.24.0
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
