@@ -20,7 +20,7 @@ jobs:
         with:
           node-version: 26
       - name: pnpm
-        run: npm install --global pnpm@12.24.0
+        run: npm install --global pnpm@12.28.0
       - name: install
         run: pnpm install --frozen-lockfile
       - name: types
