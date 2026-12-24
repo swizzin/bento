@@ -112,5 +112,5 @@ jobs:
         run: |
           set -euo pipefail
           printf 'signing %s: %s\n' "${VERSION}" "${DIGEST}"
-          cosign sign --yes "${IMAGE}@${DIGEST}"
+          cosign sign --yes --new-bundle-format=false --use-signing-config=false "${IMAGE}@${DIGEST}"
           printf '%s:%s@%s\n' "${IMAGE}" "${VERSION}" "${DIGEST}" >> "${GITHUB_STEP_SUMMARY}"
