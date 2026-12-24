@@ -105,12 +105,12 @@ jobs:
             .
           printf 'DIGEST=%s\n' "$(jq -r '."containerimage.digest"' "${RUNNER_TEMP}/meta.json")" >> "${GITHUB_ENV}"
 
-      - uses: sigstore/cosign-installer@7e8b541eb2e61bf99390e1afd4be13a184e9ebc5 # v3.10.1
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
 
       # Every name points at one index, so one signature covers them all.
       - name: Sign the index
         run: |
           set -euo pipefail
           printf 'signing %s: %s\n' "${VERSION}" "${DIGEST}"
-          cosign sign --yes "${IMAGE}@${DIGEST}"
+          cosign sign --yes --new-bundle-format=false --use-signing-config=false "${IMAGE}@${DIGEST}"
           printf '%s:%s@%s\n' "${IMAGE}" "${VERSION}" "${DIGEST}" >> "${GITHUB_STEP_SUMMARY}"
